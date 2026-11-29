@@ -1,0 +1,33 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// By default the suite starts the app on a synthetic library (tests/e2e/serve.js).
+// Set BASE_URL to run it against an app that is already running, e.g. the Docker container.
+const external = process.env.BASE_URL;
+const port = Number(process.env.E2E_PORT ?? 18181);
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  testMatch: '*.spec.js',
+  fullyParallel: false,
+  workers: 1,
+  reporter: [['list']],
+  use: {
+    baseURL: external ?? `http://127.0.0.1:${port}`,
+    trace: 'retain-on-failure',
+  },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    // An iPhone-sized touch screen. Chromium, not WebKit: these tests drive real touch
+    // input through the DevTools protocol, and Playwright's headless Linux WebKit does
+    // not render 3D transforms faithfully, so it cannot stand in for iOS Safari here.
+    { name: 'phone', use: { ...devices['iPhone 14'], browserName: 'chromium' }, grep: /@phone/ },
+  ],
+  webServer: external
+    ? undefined
+    : {
+        command: `node tests/e2e/serve.js ${port}`,
+        url: `http://127.0.0.1:${port}/api/health`,
+        reuseExistingServer: false,
+        timeout: 60_000,
+      },
+});

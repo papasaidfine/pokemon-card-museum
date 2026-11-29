@@ -1,0 +1,13 @@
+node_modules
+dist
+data
+scratch
+tests
+docs
+.git
+.env
+*.log
+web/src/generated
+web/public/fx
+test-results
+playwright-report

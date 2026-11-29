@@ -1,0 +1,36 @@
+{
+  "name": "pokemon-card-museum",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A private, fully offline Pokémon card museum for a home NAS.",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "assets": "node tools/assets.js",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:e2e": "playwright test",
+    "predev": "node tools/scope-card-css.js",
+    "prebuild": "node tools/scope-card-css.js"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.8",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-semi-condensed": "^5.3.0",
+    "@fontsource/pt-sans": "^5.3.0",
+    "@playwright/test": "^1.65.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "lightningcss": "^1.33.0",
+    "svelte": "^5.59.2",
+    "vite": "^8.4.0"
+  },
+  "packageManager": "pnpm@11.13.1"
+}

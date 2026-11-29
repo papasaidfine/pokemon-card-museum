@@ -1,0 +1,317 @@
+[
+  {
+    "id": "mcd24-1",
+    "name": "Charizard",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 2"
+    ],
+    "hp": "170",
+    "types": [
+      "Fire"
+    ],
+    "number": "1",
+    "artist": "Ryuta Fuse",
+    "nationalPokedexNumbers": [
+      6
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-1/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-1/large"
+    }
+  },
+  {
+    "id": "mcd24-2",
+    "name": "Pikachu",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "60",
+    "types": [
+      "Lightning"
+    ],
+    "number": "2",
+    "artist": "Naoyo Kimura",
+    "nationalPokedexNumbers": [
+      25
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-2/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-2/large"
+    }
+  },
+  {
+    "id": "mcd24-3",
+    "name": "Miraidon",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "120",
+    "types": [
+      "Lightning"
+    ],
+    "number": "3",
+    "artist": "Kouki Saitou",
+    "nationalPokedexNumbers": [
+      1008
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-3/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-3/large"
+    }
+  },
+  {
+    "id": "mcd24-4",
+    "name": "Jigglypuff",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "60",
+    "types": [
+      "Psychic"
+    ],
+    "number": "4",
+    "artist": "Saya Tsuruta",
+    "nationalPokedexNumbers": [
+      39
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-4/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-4/large"
+    }
+  },
+  {
+    "id": "mcd24-5",
+    "name": "Hatenna",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "60",
+    "types": [
+      "Psychic"
+    ],
+    "number": "5",
+    "artist": "Akira Komayama",
+    "nationalPokedexNumbers": [
+      856
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-5/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-5/large"
+    }
+  },
+  {
+    "id": "mcd24-6",
+    "name": "Dragapult",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 2"
+    ],
+    "hp": "150",
+    "types": [
+      "Psychic"
+    ],
+    "number": "6",
+    "artist": "Teeziro",
+    "nationalPokedexNumbers": [
+      887
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-6/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-6/large"
+    }
+  },
+  {
+    "id": "mcd24-7",
+    "name": "Quagsire",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 1"
+    ],
+    "hp": "120",
+    "types": [
+      "Fighting"
+    ],
+    "number": "7",
+    "artist": "otumami",
+    "nationalPokedexNumbers": [
+      195
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-7/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-7/large"
+    }
+  },
+  {
+    "id": "mcd24-8",
+    "name": "Koraidon",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "130",
+    "types": [
+      "Fighting"
+    ],
+    "number": "8",
+    "artist": "Kouki Saitou",
+    "nationalPokedexNumbers": [
+      1007
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-8/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-8/large"
+    }
+  },
+  {
+    "id": "mcd24-9",
+    "name": "Umbreon",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 1"
+    ],
+    "hp": "110",
+    "types": [
+      "Darkness"
+    ],
+    "number": "9",
+    "artist": "Souichirou Gunjima",
+    "nationalPokedexNumbers": [
+      197
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-9/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-9/large"
+    }
+  },
+  {
+    "id": "mcd24-10",
+    "name": "Hydreigon",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 2"
+    ],
+    "hp": "180",
+    "types": [
+      "Darkness"
+    ],
+    "number": "10",
+    "artist": "Teeziro",
+    "nationalPokedexNumbers": [
+      635
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-10/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-10/large"
+    }
+  },
+  {
+    "id": "mcd24-11",
+    "name": "Roaring Moon",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "140",
+    "types": [
+      "Darkness"
+    ],
+    "number": "11",
+    "artist": "hncl",
+    "nationalPokedexNumbers": [
+      1005
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-11/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-11/large"
+    }
+  },
+  {
+    "id": "mcd24-12",
+    "name": "Dragonite",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 2"
+    ],
+    "hp": "180",
+    "types": [
+      "Dragon"
+    ],
+    "number": "12",
+    "artist": "Sanosuke Sakuma",
+    "nationalPokedexNumbers": [
+      149
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-12/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-12/large"
+    }
+  },
+  {
+    "id": "mcd24-13",
+    "name": "Eevee",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "50",
+    "types": [
+      "Colorless"
+    ],
+    "number": "13",
+    "artist": "0313",
+    "nationalPokedexNumbers": [
+      133
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-13/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-13/large"
+    }
+  },
+  {
+    "id": "mcd24-14",
+    "name": "Rayquaza",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "130",
+    "types": [
+      "Colorless"
+    ],
+    "number": "14",
+    "artist": "so-taro",
+    "nationalPokedexNumbers": [
+      384
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-14/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-14/large"
+    }
+  },
+  {
+    "id": "mcd24-15",
+    "name": "Drampa",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "120",
+    "types": [
+      "Colorless"
+    ],
+    "number": "15",
+    "artist": "Toshinao Aoki",
+    "nationalPokedexNumbers": [
+      780
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd24-15/small",
+      "large": "https://images.scrydex.com/pokemon/mcd24-15/large"
+    }
+  }
+]

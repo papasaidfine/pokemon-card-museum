@@ -1,0 +1,317 @@
+[
+  {
+    "id": "mcd23-1",
+    "name": "Sprigatito",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "70",
+    "types": [
+      "Grass"
+    ],
+    "number": "1",
+    "artist": "Saya Tsuruta",
+    "nationalPokedexNumbers": [
+      906
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-1/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-1/large"
+    }
+  },
+  {
+    "id": "mcd23-2",
+    "name": "Fuecoco",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "80",
+    "types": [
+      "Fire"
+    ],
+    "number": "2",
+    "artist": "Akira Komayama",
+    "nationalPokedexNumbers": [
+      909
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-2/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-2/large"
+    }
+  },
+  {
+    "id": "mcd23-3",
+    "name": "Quaxly",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "70",
+    "types": [
+      "Water"
+    ],
+    "number": "3",
+    "artist": "Mizue",
+    "nationalPokedexNumbers": [
+      912
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-3/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-3/large"
+    }
+  },
+  {
+    "id": "mcd23-4",
+    "name": "Cetoddle",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "100",
+    "types": [
+      "Water"
+    ],
+    "number": "4",
+    "artist": "Kouki Saitou",
+    "nationalPokedexNumbers": [
+      974
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-4/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-4/large"
+    }
+  },
+  {
+    "id": "mcd23-5",
+    "name": "Cetitan",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 1"
+    ],
+    "hp": "180",
+    "types": [
+      "Water"
+    ],
+    "number": "5",
+    "artist": "Anesaki Dynamic",
+    "nationalPokedexNumbers": [
+      975
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-5/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-5/large"
+    }
+  },
+  {
+    "id": "mcd23-6",
+    "name": "Pikachu",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "70",
+    "types": [
+      "Lightning"
+    ],
+    "number": "6",
+    "artist": "OKACHEKE",
+    "nationalPokedexNumbers": [
+      25
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-6/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-6/large"
+    }
+  },
+  {
+    "id": "mcd23-7",
+    "name": "Pawmi",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "60",
+    "types": [
+      "Lightning"
+    ],
+    "number": "7",
+    "artist": "kantaro",
+    "nationalPokedexNumbers": [
+      921
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-7/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-7/large"
+    }
+  },
+  {
+    "id": "mcd23-8",
+    "name": "Kilowattrel",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 1"
+    ],
+    "hp": "120",
+    "types": [
+      "Lightning"
+    ],
+    "number": "8",
+    "artist": "Kouki Saitou",
+    "nationalPokedexNumbers": [
+      941
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-8/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-8/large"
+    }
+  },
+  {
+    "id": "mcd23-9",
+    "name": "Flittle",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "30",
+    "types": [
+      "Psychic"
+    ],
+    "number": "9",
+    "artist": "Hitoshi Ariga",
+    "nationalPokedexNumbers": [
+      955
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-9/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-9/large"
+    }
+  },
+  {
+    "id": "mcd23-10",
+    "name": "Sandaconda",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 1"
+    ],
+    "hp": "140",
+    "types": [
+      "Fighting"
+    ],
+    "number": "10",
+    "artist": "Yuya Oka",
+    "nationalPokedexNumbers": [
+      844
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-10/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-10/large"
+    }
+  },
+  {
+    "id": "mcd23-11",
+    "name": "Klawf",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "130",
+    "types": [
+      "Fighting"
+    ],
+    "number": "11",
+    "artist": "nagimiso",
+    "nationalPokedexNumbers": [
+      950
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-11/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-11/large"
+    }
+  },
+  {
+    "id": "mcd23-12",
+    "name": "Blissey",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 1"
+    ],
+    "hp": "150",
+    "types": [
+      "Colorless"
+    ],
+    "number": "12",
+    "artist": "chibi",
+    "nationalPokedexNumbers": [
+      242
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-12/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-12/large"
+    }
+  },
+  {
+    "id": "mcd23-13",
+    "name": "Tandemaus",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "40",
+    "types": [
+      "Colorless"
+    ],
+    "number": "13",
+    "artist": "yuu",
+    "nationalPokedexNumbers": [
+      924
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-13/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-13/large"
+    }
+  },
+  {
+    "id": "mcd23-14",
+    "name": "Cyclizar",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "110",
+    "types": [
+      "Colorless"
+    ],
+    "number": "14",
+    "artist": "Ryota Murayama",
+    "nationalPokedexNumbers": [
+      967
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-14/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-14/large"
+    }
+  },
+  {
+    "id": "mcd23-15",
+    "name": "Kirlia",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 1"
+    ],
+    "hp": "90",
+    "types": [
+      "Psychic"
+    ],
+    "number": "15",
+    "artist": "kawayoo",
+    "nationalPokedexNumbers": [
+      281
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd23-15/small",
+      "large": "https://images.scrydex.com/pokemon/mcd23-15/large"
+    }
+  }
+]

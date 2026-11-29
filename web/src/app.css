@@ -1,0 +1,321 @@
+/* A card table: linen cloth under daylight, cards laid out on it, a black score bar
+   across the top. Yellow is the only color the interface brings; the rest is the cards.
+   The dark theme is the same table in the evening: dark cloth under a lamp. */
+
+:root {
+  color-scheme: light;
+
+  --wall: #f3eee2; /* the cloth */
+  --wall-raised: #fffdf8; /* paper lying on it */
+  --wall-high: #e9e1cf; /* a pressed-in patch */
+  --line: #ddd3bd;
+  --line-strong: #c3b592;
+  --ink: #17140f;
+  --ink-soft: #5d5648;
+  --ink-faint: #8d8473;
+  --accent: #ffcb05; /* fills only: too light to read as text on cloth */
+  --accent-ink: #17140f;
+  --gold: #9a6c00; /* the accent as text or a thin line */
+  --danger: #c2371f;
+  --bar: #0b0b0c;
+  --on-ink: #fff; /* text on an ink-filled button */
+  --thread: #6b55220f; /* one thread of the weave, for paper lying on the cloth */
+  /* shadows and pressed-in patches, from faint to deep */
+  --shade-faint: #3b2f140f;
+  --shade-edge: #3b2f1414;
+  --shade-soft: #3b2f1440;
+  --shade-deep: #3b2f1466;
+  --shade-heavy: #3b2f14cc;
+
+  --font-display: 'Barlow Semi Condensed', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-body: 'PT Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-mono: var(--font-display); /* figures and catalog labels */
+
+  --gutter: clamp(16px, 4vw, 56px);
+  --nav-height: 68px;
+  --tab-height: 0px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --shadow-card: 0 1px 1px #3b2f1420, 0 6px 14px -6px #3b2f1466;
+  --shadow-lift: 0 2px 2px #3b2f1424, 0 22px 30px -14px #3b2f1480;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --wall: #1c1a16;
+  --wall-raised: #28251f;
+  --wall-high: #332f27;
+  --line: #3d382d;
+  --line-strong: #62583f;
+  --ink: #f3eee2;
+  --ink-soft: #c0b7a3;
+  --ink-faint: #928976;
+  --gold: #f2c53d; /* on dark cloth the accent reads fine as text */
+  --danger: #ff8566;
+  --on-ink: #17140f;
+  --thread: #ffffff08;
+  --shade-faint: #ffffff0d;
+  --shade-edge: #00000066;
+  --shade-soft: #000000a6;
+  --shade-deep: #000000d9;
+  --shade-heavy: #000;
+  --shadow-card: 0 1px 1px #00000066, 0 8px 16px -6px #000000cc;
+  --shadow-lift: 0 2px 2px #00000066, 0 24px 32px -14px #000;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --nav-height: 54px;
+    --tab-height: calc(58px + env(safe-area-inset-bottom));
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--wall);
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* The print on the cloth: an optional pattern the owner can supply (brand/pattern.jpg in
+   the asset directory), and daylight falling in from the top left. Without the file this
+   is just the light. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(70vmax 46vmax at 0% 0%, #ffd23f8c 0%, #ffd23f2e 42%, transparent 70%),
+    url('/media/brand/pattern.jpg') 0 0 / 280px auto;
+  background-blend-mode: normal, multiply;
+  mix-blend-mode: multiply;
+  opacity: 0.62;
+}
+
+/* The weave: warp and weft threads, plus the unevenness of real linen. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, #6b55221a 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, #6b552214 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .012' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+/* Evening: the print shows as pale lines on the dark cloth, under a warm lamp. */
+:root[data-theme='dark'] body::before {
+  background: url('/media/brand/pattern.jpg') 0 0 / 280px auto;
+  filter: invert(1) brightness(3.5);
+  mix-blend-mode: screen;
+  opacity: 0.22;
+}
+
+:root[data-theme='dark'] body::after {
+  background:
+    radial-gradient(70vmax 46vmax at 0% 0%, #ffcb0526 0%, #ffcb050d 42%, transparent 70%),
+    repeating-linear-gradient(0deg, #ffffff0b 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .8 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .012' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .8 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: normal;
+  opacity: 0.7;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  /* Chinese falls back to system fonts: let them go bold, but never fake a slant. */
+  font-synthesis: weight;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* --- shared pieces -------------------------------------------------------- */
+
+/* catalog label: "NO. 004 / 102" */
+.label {
+  font: 700 12px/1.2 var(--font-display);
+  font-synthesis: weight;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+}
+
+.page {
+  padding: clamp(20px, 4vw, 44px) var(--gutter) calc(64px + var(--tab-height));
+  max-width: 1560px;
+  margin: 0 auto;
+}
+
+.page-head {
+  display: grid;
+  gap: 12px;
+  padding-bottom: clamp(18px, 3vw, 30px);
+  margin-bottom: clamp(18px, 3vw, 32px);
+  /* a line of stitching */
+  border-bottom: 2px dashed var(--line-strong);
+}
+
+.page-head h1 {
+  font-size: clamp(38px, 6.4vw, 78px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--wall-raised);
+  box-shadow: 0 2px 0 var(--shade-edge);
+  font: 700 15px/1 var(--font-display);
+  font-synthesis: weight;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.2s var(--ease);
+}
+
+.btn:hover {
+  border-color: var(--ink);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn[aria-pressed='true'],
+.btn.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.btn.danger {
+  color: var(--danger);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.field {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--wall-raised);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.field:focus {
+  border-color: var(--ink);
+}
+
+select.field {
+  padding-right: 30px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235d5648' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+:root[data-theme='dark'] select.field {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c0b7a3' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+
+.empty {
+  padding: 15vh 0;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.empty h2 {
+  font-size: clamp(28px, 4vw, 44px);
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

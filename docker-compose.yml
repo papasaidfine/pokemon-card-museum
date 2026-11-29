@@ -1,0 +1,18 @@
+# Pokémon Card Museum — one always-on container.
+# Settings live in .env (copy .env.example and adjust the two paths).
+# This file and .env are all the NAS needs: the image is downloaded from ghcr.io.
+
+services:
+  museum:
+    image: ghcr.io/papasaidfine/pokemon-card-museum:latest
+    container_name: pokemon-card-museum
+    restart: unless-stopped
+    # Run as your NAS user so downloaded files belong to you (see .env).
+    user: "${PUID:-1026}:${PGID:-100}"
+    ports:
+      - "${MUSEUM_PORT:-8080}:8080"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ${ASSETS_PATH:?set ASSETS_PATH in .env}:/data/assets
+      - ${USERDATA_PATH:?set USERDATA_PATH in .env}:/data/userdata

@@ -1,0 +1,317 @@
+[
+  {
+    "id": "mcd26-1",
+    "name": "Decidueye",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 2"
+    ],
+    "hp": "150",
+    "types": [
+      "Grass"
+    ],
+    "number": "1",
+    "artist": "DOM",
+    "nationalPokedexNumbers": [
+      724
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-1/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-1/large"
+    }
+  },
+  {
+    "id": "mcd26-2",
+    "name": "Chandelure",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 2"
+    ],
+    "hp": "150",
+    "types": [
+      "Fire"
+    ],
+    "number": "2",
+    "artist": "Haru Akasaka",
+    "nationalPokedexNumbers": [
+      609
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-2/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-2/large"
+    }
+  },
+  {
+    "id": "mcd26-3",
+    "name": "Palafin",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 1"
+    ],
+    "hp": "150",
+    "types": [
+      "Water"
+    ],
+    "number": "3",
+    "artist": "Souichirou Gunjima",
+    "nationalPokedexNumbers": [
+      964
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-3/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-3/large"
+    }
+  },
+  {
+    "id": "mcd26-4",
+    "name": "Pikachu",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "70",
+    "types": [
+      "Lightning"
+    ],
+    "number": "4",
+    "artist": "kodama",
+    "nationalPokedexNumbers": [
+      25
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-4/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-4/large"
+    }
+  },
+  {
+    "id": "mcd26-5",
+    "name": "Mimikyu",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "70",
+    "types": [
+      "Psychic"
+    ],
+    "number": "5",
+    "artist": "miki kudo",
+    "nationalPokedexNumbers": [
+      778
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-5/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-5/large"
+    }
+  },
+  {
+    "id": "mcd26-6",
+    "name": "Lucario",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 1"
+    ],
+    "hp": "130",
+    "types": [
+      "Fighting"
+    ],
+    "number": "6",
+    "artist": "Nurikabe",
+    "nationalPokedexNumbers": [
+      448
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-6/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-6/large"
+    }
+  },
+  {
+    "id": "mcd26-7",
+    "name": "Hawlucha",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "70",
+    "types": [
+      "Fighting"
+    ],
+    "number": "7",
+    "artist": "GOSSAN",
+    "nationalPokedexNumbers": [
+      701
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-7/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-7/large"
+    }
+  },
+  {
+    "id": "mcd26-8",
+    "name": "Tyranitar",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 2"
+    ],
+    "hp": "180",
+    "types": [
+      "Darkness"
+    ],
+    "number": "8",
+    "artist": "hncl",
+    "nationalPokedexNumbers": [
+      248
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-8/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-8/large"
+    }
+  },
+  {
+    "id": "mcd26-9",
+    "name": "Absol",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "110",
+    "types": [
+      "Darkness"
+    ],
+    "number": "9",
+    "artist": "rika",
+    "nationalPokedexNumbers": [
+      359
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-9/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-9/large"
+    }
+  },
+  {
+    "id": "mcd26-10",
+    "name": "Zoroark",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 1"
+    ],
+    "hp": "120",
+    "types": [
+      "Darkness"
+    ],
+    "number": "10",
+    "artist": "akagi",
+    "nationalPokedexNumbers": [
+      571
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-10/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-10/large"
+    }
+  },
+  {
+    "id": "mcd26-11",
+    "name": "Metagross",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 2"
+    ],
+    "hp": "180",
+    "types": [
+      "Metal"
+    ],
+    "number": "11",
+    "artist": "Nurikabe",
+    "nationalPokedexNumbers": [
+      376
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-11/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-11/large"
+    }
+  },
+  {
+    "id": "mcd26-12",
+    "name": "Jirachi",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "80",
+    "types": [
+      "Metal"
+    ],
+    "number": "12",
+    "artist": "Kuroimori",
+    "nationalPokedexNumbers": [
+      385
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-12/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-12/large"
+    }
+  },
+  {
+    "id": "mcd26-13",
+    "name": "Eevee",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "70",
+    "types": [
+      "Colorless"
+    ],
+    "number": "13",
+    "artist": "Susumu Maeya",
+    "nationalPokedexNumbers": [
+      133
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-13/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-13/large"
+    }
+  },
+  {
+    "id": "mcd26-14",
+    "name": "Snorlax",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "160",
+    "types": [
+      "Colorless"
+    ],
+    "number": "14",
+    "artist": "Souichirou Gunjima",
+    "nationalPokedexNumbers": [
+      143
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-14/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-14/large"
+    }
+  },
+  {
+    "id": "mcd26-15",
+    "name": "Wooloo",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "70",
+    "types": [
+      "Colorless"
+    ],
+    "number": "15",
+    "artist": "Wintr Wandr",
+    "nationalPokedexNumbers": [
+      831
+    ],
+    "images": {
+      "small": "https://images.scrydex.com/pokemon/mcd26-15/small",
+      "large": "https://images.scrydex.com/pokemon/mcd26-15/large"
+    }
+  }
+]

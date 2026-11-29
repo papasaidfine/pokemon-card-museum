@@ -1,0 +1,38 @@
+[
+  {
+    "id": "mcd23",
+    "name": "McDonald's Collection 2023",
+    "series": "Other",
+    "printedTotal": 15,
+    "total": 15,
+    "releaseDate": "2023/09/11",
+    "images": {
+      "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol",
+      "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo"
+    }
+  },
+  {
+    "id": "mcd24",
+    "name": "McDonald's Collection 2024",
+    "series": "Other",
+    "printedTotal": 15,
+    "total": 15,
+    "releaseDate": "2025/01/21",
+    "images": {
+      "symbol": "https://images.scrydex.com/pokemon/mcd24-symbol/symbol",
+      "logo": "https://images.scrydex.com/pokemon/mcd24-logo/logo"
+    }
+  },
+  {
+    "id": "mcd26",
+    "name": "McDonald's Collection 2026",
+    "series": "Other",
+    "printedTotal": 15,
+    "total": 15,
+    "releaseDate": "2026/11/03",
+    "images": {
+      "symbol": "https://images.scrydex.com/pokemon/mcd26-symbol/symbol",
+      "logo": "https://images.scrydex.com/pokemon/mcd26-logo/logo"
+    }
+  }
+]
