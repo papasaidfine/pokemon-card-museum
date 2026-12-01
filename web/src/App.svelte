@@ -2,6 +2,8 @@
   import CardViewer from './components/CardViewer.svelte';
   import Settings from './components/Settings.svelte';
   import { href, route } from './lib/router.svelte.js';
+  import Account from './views/Account.svelte';
+  import Admin from './views/Admin.svelte';
   import Binder from './views/Binder.svelte';
   import Binders from './views/Binders.svelte';
   import Home from './views/Home.svelte';
@@ -73,6 +75,10 @@
     <Binders />
   {:else if section === 'binder' && route.segments[1]}
     {#key route.segments[1]}<Binder id={Number(route.segments[1])} />{/key}
+  {:else if section === 'account'}
+    <Account />
+  {:else if section === 'admin'}
+    <Admin tab={route.segments[1] === 'users' ? 'users' : 'library'} />
   {:else}
     <div class="page empty">
       <h2>这个展厅不存在</h2>

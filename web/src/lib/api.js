@@ -3,8 +3,10 @@
 async function request(path, options) {
   const response = await fetch(`/api${path}`, options);
   if (!response.ok) {
+    // Signed out (elsewhere, or the session ran out): start over at the sign-in page.
+    if (response.status === 401) location.reload();
     const detail = await response.json().catch(() => ({}));
-    throw new Error(detail.error ?? `Request failed (${response.status})`);
+    throw Object.assign(new Error(detail.error ?? `Request failed (${response.status})`), { status: response.status });
   }
   return response.status === 204 ? null : response.json();
 }
@@ -41,3 +43,5 @@ export const CARD_BACK = media('backs/pokemon.jpg');
 let overviewPromise;
 /** The set list changes only when the library is re-indexed; share one request per page load. */
 export const loadOverview = () => (overviewPromise ??= api.overview());
+/** After the admin page changed the library, the next page asks for the set list again. */
+export const forgetOverview = () => (overviewPromise = undefined);

@@ -18,6 +18,9 @@ IMAGE=${IMAGE:-pokemon-card-museum:latest}
 NAME=museum-offline-test-$$
 NETWORK=$NAME-net
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/museum-offline.XXXXXX")
+# The administrator the end-to-end suite signs in as (tests/e2e/account.js).
+ADMIN_USERNAME=${E2E_USERNAME:-curator}
+ADMIN_PASSWORD=${E2E_PASSWORD:-opening-night}
 
 cleanup() {
   docker rm -f "$NAME" >/dev/null 2>&1 || true
@@ -30,6 +33,7 @@ step() { printf '\n== %s\n' "$1"; }
 
 start() {
   docker run -d --name "$NAME" --network "$NETWORK" --user "$(id -u):$(id -g)" \
+    -e ADMIN_USERNAME="$ADMIN_USERNAME" -e ADMIN_PASSWORD="$ADMIN_PASSWORD" \
     -v "$WORK/assets:/data/assets" -v "$WORK/userdata:/data/userdata" "$IMAGE" >/dev/null
   IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$NAME")
   for _ in $(seq 1 40); do
@@ -67,8 +71,10 @@ BASE_URL="http://$IP:8080" pnpm exec playwright test
 step "6. re-create the container; the collection must survive"
 docker rm -f "$NAME" >/dev/null
 start
-binders=$(curl -fs "http://$IP:8080/api/binders")
-cards=$(curl -fs "http://$IP:8080/api/overview")
+curl -fs -c "$WORK/cookies" -H 'content-type: application/json' \
+  -d "{\"username\":\"$ADMIN_USERNAME\",\"password\":\"$ADMIN_PASSWORD\"}" "http://$IP:8080/api/session" >/dev/null
+binders=$(curl -fs -b "$WORK/cookies" "http://$IP:8080/api/binders")
+cards=$(curl -fs -b "$WORK/cookies" "http://$IP:8080/api/overview")
 echo "$binders" | grep -q '"name":"Test Binder"' || { echo "FAIL: binder lost: $binders" >&2; exit 1; }
 echo "$cards" | grep -q '"cards":36' || { echo "FAIL: library lost: $cards" >&2; exit 1; }
 echo "ok: binder and library are intact after re-creating the container"

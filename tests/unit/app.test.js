@@ -16,9 +16,12 @@ import { buildFixture } from '../fixtures/build.js';
 let root;
 let assetsDir;
 let app;
+let cookie;
 
-const get = async (url) => (await app.inject({ method: 'GET', url })).json();
-const send = (method, url, payload) => app.inject({ method, url, payload });
+// Everything here is asked by a signed-in visitor; tests/unit/accounts.test.js covers who may ask what.
+const ADMIN = { username: 'curator', password: 'opening-night' };
+const get = async (url) => (await app.inject({ method: 'GET', url, headers: { cookie } })).json();
+const send = (method, url, payload) => app.inject({ method, url, payload, headers: { cookie } });
 
 before(async () => {
   root = await mkdtemp(path.join(tmpdir(), 'museum-test-'));
@@ -27,7 +30,9 @@ before(async () => {
   const webDir = path.join(root, 'web');
   await mkdir(webDir);
   await writeFile(path.join(webDir, 'index.html'), '<!doctype html><title>test</title>');
-  app = await buildApp({ assetsDir, userdataDir: path.join(root, 'userdata'), webDir });
+  app = await buildApp({ assetsDir, userdataDir: path.join(root, 'userdata'), webDir, admin: ADMIN });
+  const signedIn = await app.inject({ method: 'POST', url: '/api/session', payload: ADMIN });
+  cookie = signedIn.headers['set-cookie'].split(';')[0];
 });
 
 after(async () => {
@@ -207,7 +212,8 @@ test('a collection survives an export and a replace-import', async () => {
 
 test('collection data persists across an app restart', async () => {
   await app.close();
-  app = await buildApp({ assetsDir, userdataDir: path.join(root, 'userdata'), webDir: path.join(root, 'web') });
+  app = await buildApp({ assetsDir, userdataDir: path.join(root, 'userdata'), webDir: path.join(root, 'web'), admin: ADMIN });
+  // Still signed in: sessions are kept with the collection.
   assert.equal((await get('/api/binders')).length, 1);
   assert.equal((await get('/api/collection/cards/fx2-4')).wishlist, true);
 });

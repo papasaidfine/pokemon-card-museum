@@ -1,25 +1,8 @@
 // End-to-end checks on the synthetic library (tests/fixtures/build.js).
-// Every test also enforces the offline rule: the page may only talk to the app itself.
+// Every test starts signed in as the administrator (sign-in.js) and enforces the offline
+// rule: the page may only talk to the app itself (offline.js).
 
-import { expect, test } from '@playwright/test';
-
-let outside;
-
-test.beforeEach(async ({ page, baseURL }) => {
-  outside = [];
-  const origin = new URL(baseURL).origin;
-  // Behave like a client with no internet: anything not from the app is refused and recorded.
-  await page.route('**/*', (route) => {
-    const url = route.request().url();
-    if (url.startsWith(origin) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
-    outside.push(url);
-    return route.abort();
-  });
-});
-
-test.afterEach(() => {
-  expect(outside, 'requests to hosts other than the app').toEqual([]);
-});
+import { expect, test } from './offline.js';
 
 const viewer = (page) => page.getByRole('dialog');
 const bigCard = (page) => viewer(page).locator('.card');

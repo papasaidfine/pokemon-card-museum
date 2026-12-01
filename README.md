@@ -2,10 +2,11 @@
 
 一个跑在自己 NAS 上的私人宝可梦卡牌收藏馆：按年代、系列、宝可梦浏览历代卡牌，把单张卡拿在“手里”翻转、放大、看闪卡反光，并用 3×3 收藏册整理自己的收藏。
 
-卡牌图片下载到 NAS 之后，全部功能都不再需要互联网。
+每个人用自己的账号登录，各有各的收藏；不登录什么都看不到。卡牌图片下载到 NAS 之后，全部功能都不再需要互联网。
 
 - [在群晖上部署](#在群晖上部署)
 - [下载卡牌](#下载卡牌)
+- [账号](#账号)
 - [使用](#使用)
 - [备份、升级与迁移](#备份升级与迁移)
 - [卡库覆盖范围与已知限制](#卡库覆盖范围与已知限制)
@@ -31,7 +32,7 @@ curl -fL -o .env https://raw.githubusercontent.com/papasaidfine/pokemon-card-mus
 | 目录 | 内容 | 大小 | 丢了怎么办 |
 |---|---|---|---|
 | `/volume1/pokemon-assets` | 卡牌图片、纹理、卡牌数据库 | 完整卡库约 18.5 GB | 可以重新下载 |
-| `.../userdata` | 你的收藏册、最爱、拥有数量、愿望单 | 很小 | **无法恢复，请备份** |
+| `.../userdata` | 账号，以及每个人的收藏册、最爱、拥有数量、愿望单 | 很小 | **无法恢复，请备份** |
 
 **2. 填写配置**
 
@@ -39,7 +40,12 @@ curl -fL -o .env https://raw.githubusercontent.com/papasaidfine/pokemon-card-mus
 id          # 查看自己的 uid 和 gid
 ```
 
-编辑 `.env`：确认两个路径，并把 `PUID` / `PGID` 改成上一条 `id` 命令显示的 `uid` / `gid`。容器以这个用户身份运行，所以它必须对上面两个目录有写权限。端口默认 `8080`，用 `MUSEUM_PORT` 修改。
+编辑 `.env`：
+
+- 确认两个路径。
+- 把 `PUID` / `PGID` 改成上一条 `id` 命令显示的 `uid` / `gid`。容器以这个用户身份运行，所以它必须对上面两个目录有写权限。
+- 给 `ADMIN_PASSWORD` 填一个至少 8 位的密码。这是管理员（默认用户名 `admin`，可用 `ADMIN_USERNAME` 改）登录用的；密码里有 `$` 等特殊字符时用单引号括起来。
+- 端口默认 `8080`，用 `MUSEUM_PORT` 修改。
 
 **3. 启动**
 
@@ -47,7 +53,7 @@ id          # 查看自己的 uid 和 gid
 sudo docker compose up -d
 ```
 
-打开 `http://<NAS 地址>:8080`。此时展厅是空的，下一步下载卡牌。
+打开 `http://<NAS 地址>:8080`，用管理员账号登录。此时展厅是空的，下一步下载卡牌。
 
 **4. 可选：放上 Logo 和背景图案**
 
@@ -60,51 +66,61 @@ sudo docker compose up -d
 
 这两个文件不随项目提供，下载工具也不会去获取它们。没有时，顶栏显示文字 “Card Museum”，背景是素色布纹。
 
-通过 Tailscale 访问时，把地址换成 NAS 的 Tailscale 地址即可，不需要额外配置。应用没有登录功能，能访问这个端口的人都能查看和修改收藏，请不要把端口暴露到公网。
+**5. 可选：从外面访问**
+
+通过 Tailscale 访问时，把地址换成 NAS 的 Tailscale 地址即可，不需要额外配置。
+
+也可以用 Cloudflare Tunnel 这样的隧道把它放到公网，隧道指向 `http://<NAS 地址>:8080` 即可。页面、接口和卡图都要登录后才能访问；卡图的响应标记为 `private`，CDN 不会把它缓存下来发给没登录的人；同一个地址连续输错 10 次密码要等 15 分钟。放到公网前请把管理员密码设得足够长，并且只给认识的人开账号：这些卡图没有再分发的许可。
 
 ## 下载卡牌
 
-下载工具和应用在同一个镜像里，按需运行，用完即退出：
+用管理员账号登录，点顶栏右侧的设置按钮，进入**管理后台**：
 
-```sh
-sudo docker compose run --rm museum assets <命令>
-```
+1. 点**同步卡牌目录**（只下载几 MB）。页面会列出全部 180 个系列，以及每个系列已经下载了多少。
+2. 勾选要下载的系列。可以勾一整个展区，也可以**全选**。
+3. 点**估算下载量**，看要下载多少、磁盘还剩多少。
+4. 点**下载**。
 
-**先同步卡牌目录，看看有哪些系列**（只下载几 MB 的数据）：
+下载在 NAS 上进行，可以关掉浏览器，回到这个页面就能看到进度。下载完的卡牌马上出现在展厅里，不需要重启应用。
 
-```sh
-sudo docker compose run --rm museum assets sync
-sudo docker compose run --rm museum assets sets
-```
-
-`sets` 列出全部 180 个系列的 ID、发行日期、卡牌数、其中有真实闪卡纹理的数量，以及已下载的比例。
-
-**下载前先估算**，`plan` 不会下载任何图片：
-
-```sh
-sudo docker compose run --rm museum assets plan --set base1,swsh9,sv3pt5
-sudo docker compose run --rm museum assets plan --series "Sword & Shield"
-sudo docker compose run --rm museum assets plan --all
-```
-
-**下载**，把 `plan` 换成 `fetch`：
-
-```sh
-sudo docker compose run --rm museum assets fetch --set base1,swsh9,sv3pt5
-sudo docker compose run --rm museum assets fetch --all
-```
-
-完整卡库是 20,821 张卡、约 3.2 万个文件、约 18.5 GB（下载约 17 GB，另有约 1.2 GB 是在 NAS 上生成的缩略图和处理后的纹理）。下载完成后刷新网页即可看到新卡，不需要重启应用。
+完整卡库是 20,821 张卡、约 3.2 万个文件、约 18.5 GB（下载约 17 GB，另有约 1.2 GB 是在 NAS 上生成的缩略图和处理后的纹理）。
 
 需要知道的几点：
 
-- **可以随时中断。** 重新运行同一条命令会从断点继续，已有的文件不会重复下载。
-- **个别文件失败不会中止整个任务。** 结束时会报告失败数量，再运行一次同样的命令即可重试。
-- **以后出了新系列**，再运行一次 `assets fetch --all`，只会下载新增的部分。
-- **检查完整性**：`assets verify --all` 报告缺失或损坏的文件；加 `--deep` 会重新校验每个已下载文件的哈希。
-- 图片来自公开的爱好者站点，工具默认只开 4 个并发。请不要调得很高。
+- **可以随时停止。** 再点一次下载会从断点继续，已有的文件不会重复下载。重启容器也会中断下载，同样可以接着来。
+- **个别文件失败不会中止整个任务。** 结束时会显示失败数量，再下载一次同样的系列即可重试。
+- **以后出了新系列**，同步卡牌目录，点**选中未下载完的**，再点下载，只会下载新增的部分。
+- **检查完整性**：**检查全部**（或勾选后**检查选中的**）报告缺失或损坏的文件。
+- **卡牌显示不对时**，点**重建数据库**：它用磁盘上已有的文件重新生成卡牌数据库，不下载任何东西。
+- 图片来自公开的爱好者站点，下载时同时只开 4 个连接。
 
-其余选项见 `sudo docker compose run --rm museum assets --help`。
+### 用命令行下载
+
+同样的事也可以在 NAS 的命令行里做。下载工具和应用在同一个镜像里，按需运行，用完即退出：
+
+```sh
+sudo docker compose run --rm museum assets sync                       # 同步卡牌目录
+sudo docker compose run --rm museum assets sets                       # 列出系列和已下载的比例
+sudo docker compose run --rm museum assets plan --set base1,swsh9     # 估算，不下载
+sudo docker compose run --rm museum assets fetch --series "Sword & Shield"
+sudo docker compose run --rm museum assets fetch --all
+sudo docker compose run --rm museum assets verify --all --deep        # 连每个文件的哈希一起校验
+```
+
+`plan`、`fetch`、`verify` 都用 `--set`、`--series` 或 `--all` 选择系列。其余选项见 `sudo docker compose run --rm museum assets --help`。
+
+## 账号
+
+没有自助注册。管理员在**管理后台 → 用户**里：
+
+- **新建账号**：填用户名和密码，把它们告诉对方。
+- **重设密码**：对方忘了密码时用；重设后对方的所有设备都要重新登录。
+- **设为管理员 / 改为成员**：管理员除了自己的收藏，还能管理卡库和账号。
+- **删除账号**：对方的收藏会一起删除，无法恢复。
+
+每个账号有自己的收藏册、最爱、拥有数量和愿望单，互相看不到。成员在**设置 → 修改密码**里改自己的密码。
+
+`.env` 里的管理员账号以 `.env` 为准：改密码就是编辑 `ADMIN_PASSWORD` 后重新执行 `sudo docker compose up -d`，忘了密码也这样找回。
 
 ## 使用
 
@@ -119,7 +135,7 @@ sudo docker compose run --rm museum assets fetch --all
 | 宝可梦名称 | English（默认）、中文 | 选中文后，宝可梦的名字显示为简体中文，其余文字保持卡面原样，例如 `Dragonite ex` 显示为「快龙 ex」。卡面原名仍可在卡牌详情里看到。训练家卡和能量卡没有中文名，保持英文。 |
 | 外观 | 浅色（默认）、深色、跟随系统 | 深色是同一张桌布的夜间版。 |
 
-这两项只保存在当前设备的浏览器里，所以手机和电脑可以各选各的。
+这两项只保存在当前设备的浏览器里，所以手机和电脑可以各选各的。设置面板的下半部分是账号：修改密码、退出登录，管理员还有管理后台的入口。
 
 ### 欣赏一张卡
 
@@ -158,7 +174,7 @@ sudo docker compose run --rm museum assets fetch --all
 - 点空卡位的 `+` 往这个位置放卡，点卡牌角上的 `×` 移除；
 - 重命名或删除这本收藏册。
 
-收藏数据保存在 NAS 上，所以电脑、iPhone、iPad 看到的是同一份。
+收藏数据保存在 NAS 上，跟着账号走，所以同一个账号在电脑、iPhone、iPad 上看到的是同一份。
 
 在 iPhone 和 iPad 上，可以用 Safari 的「添加到主屏幕」把它装成一个全屏应用。
 
@@ -166,8 +182,8 @@ sudo docker compose run --rm museum assets fetch --all
 
 **备份收藏。** 两种方式任选：
 
-- 在「收藏」页点「导出备份」，得到一个 JSON 文件；之后用「导入」恢复，导入时可以选择替换现有数据或与之合并。
-- 直接备份 `userdata` 目录（例如加入 Hyper Backup 任务）。复制文件前先 `sudo docker compose stop`，避免复制到写了一半的数据库。
+- 每个人在自己的「收藏」页点「导出备份」，得到一个 JSON 文件；之后用「导入」恢复，导入时可以选择替换自己现有的数据或与之合并。
+- 直接备份 `userdata` 目录（例如加入 Hyper Backup 任务），里面是所有账号和所有人的收藏。复制文件前先 `sudo docker compose stop`，避免复制到写了一半的数据库。
 
 **备份卡库。** `pokemon-assets` 目录里的内容都能重新下载，但来源是爱好者维护的站点，不保证永远在线。如果想长期保存，把这个目录也纳入备份。
 
@@ -179,7 +195,7 @@ sudo docker compose pull
 sudo docker compose up -d
 ```
 
-卡库和收藏数据都在容器之外，升级、删除或重建容器都不会影响它们。升级后如果卡牌显示异常，运行一次 `assets fetch --all`：它会补齐新版本需要的文件，不会重新下载已有的。
+卡库和收藏数据都在容器之外，升级、删除或重建容器都不会影响它们。升级后如果卡牌显示异常，在管理后台全选并下载一次：它会补齐新版本需要的文件，不会重新下载已有的。
 
 **迁移到另一台机器。** 复制 `docker-compose.yml`、`.env`、`pokemon-assets` 和 `userdata`，在新机器上按部署步骤启动即可。
 
@@ -204,7 +220,6 @@ sudo docker compose up -d
 - **少数卡不在目录里**：Mega Evolution 时代的 Black Star Promo（约 117 张）、一部分 Scarlet & Violet 的特典卡，以及 McDonald's Collection 2013。
 - **Celebrations 和 30th Celebration 的经典复刻合集**没有匹配到纹理，按模拟效果显示。
 - **在 iPhone、iPad 和 Mac 的 Safari 上，朱紫年代的稀有闪卡显示为磨砂银光**，而不是电脑 Chrome 上的彩虹条纹。Safari 渲染原版彩虹效果时会过曝，所以换用了反闪卡的渲染方式；闪光的位置仍然来自每张卡自己的纹理。
-- **没有登录和多用户。** 所有设备共用同一份收藏。
 - **没有使用手机陀螺仪。** 浏览器只允许 HTTPS 页面读取设备朝向，而本应用通过 HTTP 提供服务。
 - **自动化测试在 Chromium 上运行**，没有覆盖 Safari。
 
@@ -223,7 +238,7 @@ sudo docker compose up -d
 - images.pokemontcg.io 与 images.scrydex.com：卡面图片
 - [PokeAPI](https://github.com/PokeAPI/pokeapi)：宝可梦的中英文名称对照表（已随应用打包，运行时不联网）
 
-卡牌图片、名称和标志的版权属于 The Pokémon Company、Nintendo、Creatures 和 GAME FREAK。项目本身不包含官方 Logo 和图案；标签页上的大师球图标是自绘的。这些来源都没有授予再分发的许可。本项目只用于在自己的设备上私人欣赏：请不要公开分享下载下来的图片，也不要把这个应用开放到公网。
+卡牌图片、名称和标志的版权属于 The Pokémon Company、Nintendo、Creatures 和 GAME FREAK。项目本身不包含官方 Logo 和图案；标签页上的大师球图标是自绘的。这些来源都没有授予再分发的许可。本项目只用于私人欣赏：请不要公开分享下载下来的图片，也不要把账号发给不认识的人。
 
 ## 开发
 
@@ -239,4 +254,4 @@ tests/docker-offline.sh           # 在断网容器里跑同一套测试，并�
 
 推送到 `main` 后，GitHub Actions 会构建镜像并发布为 `ghcr.io/papasaidfine/pokemon-card-museum:latest`。
 
-本地运行：`ASSETS_DIR=./data/assets USERDATA_DIR=./data/userdata node tools/assets.js fetch --set base1`，再用同样两个环境变量启动 `pnpm start`。
+本地运行：`ASSETS_DIR=./data/assets USERDATA_DIR=./data/userdata node tools/assets.js fetch --set base1`，再用同样两个环境变量加上 `ADMIN_PASSWORD=<至少 8 位>` 启动 `pnpm start`。

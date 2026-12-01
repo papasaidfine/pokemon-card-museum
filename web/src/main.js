@@ -8,5 +8,9 @@ import './generated/engine-sv.css';
 import './app.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
+import { loadSession } from './lib/session.js';
+import Login from './views/Login.svelte';
 
-mount(App, { target: document.getElementById('app') });
+// Nothing of the museum is loaded, or even asked for, before someone has signed in.
+const { user } = await loadSession();
+mount(user ? App : Login, { target: document.getElementById('app') });

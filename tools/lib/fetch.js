@@ -58,9 +58,10 @@ async function buildDerived(assetsDir, card) {
 /**
  * @param {string} assetsDir
  * @param {{sets: object[], cards: object[]}} selection
- * @param {{concurrency?: number, retries?: number, standIns?: Set<string>, log?: (line: string) => void, progress?: (state: object) => void}} [options]
+ * @param {{concurrency?: number, retries?: number, standIns?: Set<string>, log?: (line: string) => void, progress?: (state: object) => void, signal?: AbortSignal}} [options]
+ *   Aborting `signal` ends the run after the cards in flight; what was fetched stays, and the next run resumes.
  */
-export async function fetchAssets(assetsDir, selection, { concurrency = 4, retries, standIns = STAND_IN_IMAGES, log = console.log, progress } = {}) {
+export async function fetchAssets(assetsDir, selection, { concurrency = 4, retries, standIns = STAND_IN_IMAGES, log = console.log, progress, signal } = {}) {
   const httpOptions = retries === undefined ? { standIns } : { retries, standIns };
   const totals = { downloaded: 0, skipped: 0, failed: 0, bytes: 0, cards: selection.cards.length, done: 0 };
 
@@ -71,6 +72,7 @@ export async function fetchAssets(assetsDir, selection, { concurrency = 4, retri
   }
 
   for (const set of selection.sets) {
+    if (signal?.aborted) break;
     const manifest = await readManifest(assetsDir, set.lang, set.id);
     manifest.errors = {};
 
@@ -110,6 +112,7 @@ export async function fetchAssets(assetsDir, selection, { concurrency = 4, retri
 
     const cards = selection.cards.filter((card) => card.setId === set.id);
     await runPool(cards, concurrency, async (card) => {
+      if (signal?.aborted) return;
       for (const file of cardDownloads(card)) await fetchOne(file);
       try {
         await buildDerived(assetsDir, card);
@@ -126,7 +129,7 @@ export async function fetchAssets(assetsDir, selection, { concurrency = 4, retri
     const errorCount = Object.keys(manifest.errors).length;
     log(`  ${set.id.padEnd(12)} ${set.name} — ${cards.length} cards${errorCount ? `, ${errorCount} errors (see manifests/${set.lang}/${set.id}.json)` : ''}`);
   }
-  return totals;
+  return { ...totals, stopped: Boolean(signal?.aborted) };
 }
 
 /**

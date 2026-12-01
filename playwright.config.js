@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { SESSION_FILE } from './tests/e2e/sign-in.js';
 
 // By default the suite starts the app on a synthetic library (tests/e2e/serve.js).
 // Set BASE_URL to run it against an app that is already running, e.g. the Docker container.
@@ -11,8 +12,10 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],
+  globalSetup: './tests/e2e/sign-in.js',
   use: {
     baseURL: external ?? `http://127.0.0.1:${port}`,
+    storageState: SESSION_FILE,
     trace: 'retain-on-failure',
   },
   projects: [

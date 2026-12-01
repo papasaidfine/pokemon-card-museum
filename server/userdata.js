@@ -1,46 +1,94 @@
-// The visitor's own data: favorites, owned counts, wishlist and binders.
-// Stored in <userdata>/museum.sqlite, separate from the (re-buildable) card
-// library, and shared by every device that opens the app.
+// Everyone's own data: favorites, owned counts, wishlist and binders, kept per account.
+// Stored in <userdata>/museum.sqlite, separate from the (re-buildable) card library, so
+// each person sees the same collection on every device they sign in on.
 
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { Accounts } from './accounts.js';
+import { UserError } from './errors.js';
 
+export { UserError };
 export const SLOTS_PER_PAGE = 9;
 const EXPORT_VERSION = 1;
 const MAX_POSITION = SLOTS_PER_PAGE * 500;
+const SCHEMA_VERSION = 1;
 
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS card_state (
-  card_id TEXT PRIMARY KEY,
+const ACCOUNTS = `
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  password TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'member',
+  created_at TEXT NOT NULL
+);
+CREATE TABLE sessions (
+  token TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+) WITHOUT ROWID;
+`;
+const CARD_STATE = `
+CREATE TABLE card_state (
+  user_id INTEGER NOT NULL,
+  card_id TEXT NOT NULL,
   favorite INTEGER NOT NULL DEFAULT 0,
   owned INTEGER NOT NULL DEFAULT 0,
   wishlist INTEGER NOT NULL DEFAULT 0,
-  updated_at TEXT NOT NULL
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, card_id)
 ) WITHOUT ROWID;
-CREATE TABLE IF NOT EXISTS binders (
+`;
+const SCHEMA = `
+${ACCOUNTS}
+${CARD_STATE}
+CREATE TABLE binders (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
   name TEXT NOT NULL,
   color TEXT NOT NULL DEFAULT 'oxblood',
   created_at TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS binder_slots (
+CREATE TABLE binder_slots (
   binder_id INTEGER NOT NULL REFERENCES binders (id) ON DELETE CASCADE,
   position INTEGER NOT NULL,
   card_id TEXT NOT NULL,
   PRIMARY KEY (binder_id, position)
 ) WITHOUT ROWID;
+CREATE INDEX binders_by_user ON binders (user_id);
+`;
+// Before accounts existed there was one collection and no user column. It becomes the
+// collection of user 1, which is the first account ever created: the administrator.
+const FROM_SINGLE_COLLECTION = `
+${ACCOUNTS}
+ALTER TABLE card_state RENAME TO card_state_single;
+${CARD_STATE}
+INSERT INTO card_state (user_id, card_id, favorite, owned, wishlist, updated_at)
+  SELECT 1, card_id, favorite, owned, wishlist, updated_at FROM card_state_single;
+DROP TABLE card_state_single;
+ALTER TABLE binders ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1;
+CREATE INDEX binders_by_user ON binders (user_id);
 `;
 
-const LISTS = { favorites: 'favorite = 1', owned: 'owned > 0', wishlist: 'wishlist = 1' };
-
-/** Thrown for requests that are wrong in a way the visitor can fix; becomes HTTP 400/404. */
-export class UserError extends Error {
-  constructor(message, status = 400) {
-    super(message);
-    this.status = status;
+/** Bring the database to the current layout, keeping a copy of it before changing existing data. */
+function migrate(db, file) {
+  if (db.prepare('PRAGMA user_version').get().user_version >= SCHEMA_VERSION) return;
+  const single = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'card_state'").get();
+  const copy = file.replace(/\.sqlite$/, '.before-accounts.sqlite');
+  if (single && !existsSync(copy)) db.prepare('VACUUM INTO ?').run(copy);
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(single ? FROM_SINGLE_COLLECTION : SCHEMA);
+    db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
   }
 }
+
+const LISTS = { favorites: 'favorite = 1', owned: 'owned > 0', wishlist: 'wishlist = 1' };
 
 const now = () => new Date().toISOString();
 const cleanName = (name) => {
@@ -59,16 +107,36 @@ const cleanPosition = (value) => {
 
 export class UserData {
   #db;
+  /** @type {Accounts} */
+  accounts;
 
   constructor(userdataDir) {
     mkdirSync(userdataDir, { recursive: true });
-    this.#db = new DatabaseSync(path.join(userdataDir, 'museum.sqlite'));
+    const file = path.join(userdataDir, 'museum.sqlite');
+    this.#db = new DatabaseSync(file);
     this.#db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
-    this.#db.exec(SCHEMA);
+    migrate(this.#db, file);
+    this.accounts = new Accounts(this.#db);
   }
 
   close() {
     this.#db.close();
+  }
+
+  /** The collection of one account. */
+  of(userId) {
+    return new Collection(this.#db, userId);
+  }
+}
+
+/** One account's collection. Nothing here can read or change another account's cards or binders. */
+class Collection {
+  #db;
+  #user;
+
+  constructor(db, userId) {
+    this.#db = db;
+    this.#user = userId;
   }
 
   #transaction(work) {
@@ -86,10 +154,13 @@ export class UserData {
   // --- per-card state -----------------------------------------------------
 
   state(cardId) {
-    const row = this.#db.prepare('SELECT favorite, owned, wishlist FROM card_state WHERE card_id = ?').get(cardId);
+    const row = this.#db
+      .prepare('SELECT favorite, owned, wishlist FROM card_state WHERE user_id = ? AND card_id = ?')
+      .get(this.#user, cardId);
     const binders = this.#db
-      .prepare('SELECT DISTINCT binder_id AS id FROM binder_slots WHERE card_id = ?')
-      .all(cardId)
+      .prepare(`SELECT DISTINCT s.binder_id AS id FROM binder_slots s JOIN binders b ON b.id = s.binder_id
+                WHERE b.user_id = ? AND s.card_id = ?`)
+      .all(this.#user, cardId)
       .map((entry) => entry.id);
     return {
       favorite: Boolean(row?.favorite),
@@ -107,13 +178,13 @@ export class UserData {
       owned: changes.owned === undefined ? current.owned : Math.min(9999, Math.max(0, Math.trunc(Number(changes.owned)) || 0)),
     };
     if (!next.favorite && !next.wishlist && next.owned === 0) {
-      this.#db.prepare('DELETE FROM card_state WHERE card_id = ?').run(cardId);
+      this.#db.prepare('DELETE FROM card_state WHERE user_id = ? AND card_id = ?').run(this.#user, cardId);
     } else {
       this.#db.prepare(`
-        INSERT INTO card_state (card_id, favorite, owned, wishlist, updated_at) VALUES (?, ?, ?, ?, ?)
-        ON CONFLICT (card_id) DO UPDATE SET favorite = excluded.favorite, owned = excluded.owned,
+        INSERT INTO card_state (user_id, card_id, favorite, owned, wishlist, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT (user_id, card_id) DO UPDATE SET favorite = excluded.favorite, owned = excluded.owned,
           wishlist = excluded.wishlist, updated_at = excluded.updated_at`)
-        .run(cardId, Number(next.favorite), next.owned, Number(next.wishlist), now());
+        .run(this.#user, cardId, Number(next.favorite), next.owned, Number(next.wishlist), now());
     }
     return this.state(cardId);
   }
@@ -122,7 +193,7 @@ export class UserData {
     return this.#db.prepare(`
       SELECT COALESCE(SUM(favorite), 0) AS favorites, COALESCE(SUM(owned > 0), 0) AS owned,
              COALESCE(SUM(owned), 0) AS copies, COALESCE(SUM(wishlist), 0) AS wishlist
-      FROM card_state`).get();
+      FROM card_state WHERE user_id = ?`).get(this.#user);
   }
 
   /** @returns {{cardId: string, owned: number}[]} newest first */
@@ -130,8 +201,8 @@ export class UserData {
     const filter = LISTS[name];
     if (!filter) throw new UserError('Unknown list.', 404);
     return this.#db
-      .prepare(`SELECT card_id AS cardId, owned FROM card_state WHERE ${filter} ORDER BY updated_at DESC`)
-      .all();
+      .prepare(`SELECT card_id AS cardId, owned FROM card_state WHERE user_id = ? AND ${filter} ORDER BY updated_at DESC`)
+      .all(this.#user);
   }
 
   // --- binders --------------------------------------------------------------
@@ -141,11 +212,11 @@ export class UserData {
       SELECT b.id, b.name, b.color, COUNT(s.card_id) AS cardCount,
              (SELECT card_id FROM binder_slots WHERE binder_id = b.id ORDER BY position LIMIT 1) AS coverCardId
       FROM binders b LEFT JOIN binder_slots s ON s.binder_id = b.id
-      GROUP BY b.id ORDER BY b.id`).all();
+      WHERE b.user_id = ? GROUP BY b.id ORDER BY b.id`).all(this.#user);
   }
 
   binder(id) {
-    const binder = this.#db.prepare('SELECT id, name, color FROM binders WHERE id = ?').get(id);
+    const binder = this.#db.prepare('SELECT id, name, color FROM binders WHERE id = ? AND user_id = ?').get(id, this.#user);
     if (!binder) throw new UserError('Binder not found.', 404);
     binder.slots = this.#db
       .prepare('SELECT position, card_id AS cardId FROM binder_slots WHERE binder_id = ? ORDER BY position')
@@ -155,8 +226,8 @@ export class UserData {
 
   createBinder({ name, color }) {
     const { lastInsertRowid } = this.#db
-      .prepare('INSERT INTO binders (name, color, created_at) VALUES (?, ?, ?)')
-      .run(cleanName(name), cleanColor(color), now());
+      .prepare('INSERT INTO binders (user_id, name, color, created_at) VALUES (?, ?, ?, ?)')
+      .run(this.#user, cleanName(name), cleanColor(color), now());
     return this.binder(Number(lastInsertRowid));
   }
 
@@ -202,6 +273,7 @@ export class UserData {
     const source = cleanPosition(from);
     const target = cleanPosition(to);
     this.#transaction(() => {
+      this.binder(id);
       const read = this.#db.prepare('SELECT card_id AS cardId FROM binder_slots WHERE binder_id = ? AND position = ?');
       const moving = read.get(id, source);
       if (!moving) throw new UserError('That pocket is empty.');
@@ -216,6 +288,7 @@ export class UserData {
   }
 
   removeSlot(id, position) {
+    this.binder(id);
     this.#db.prepare('DELETE FROM binder_slots WHERE binder_id = ? AND position = ?').run(id, cleanPosition(position));
   }
 
@@ -227,8 +300,8 @@ export class UserData {
       version: EXPORT_VERSION,
       exportedAt: now(),
       cards: this.#db
-        .prepare('SELECT card_id AS id, favorite, owned, wishlist FROM card_state ORDER BY card_id')
-        .all()
+        .prepare('SELECT card_id AS id, favorite, owned, wishlist FROM card_state WHERE user_id = ? ORDER BY card_id')
+        .all(this.#user)
         .map((row) => ({ id: row.id, favorite: Boolean(row.favorite), owned: row.owned, wishlist: Boolean(row.wishlist) })),
       binders: this.binders().map(({ id, name, color }) => ({
         name,
@@ -249,21 +322,24 @@ export class UserData {
     if (data.version > EXPORT_VERSION) throw new UserError('This file was made by a newer version of the app.');
 
     return this.#transaction(() => {
-      if (mode === 'replace') this.#db.exec('DELETE FROM binder_slots; DELETE FROM binders; DELETE FROM card_state;');
+      if (mode === 'replace') {
+        this.#db.prepare('DELETE FROM binders WHERE user_id = ?').run(this.#user); // pockets go with their binder
+        this.#db.prepare('DELETE FROM card_state WHERE user_id = ?').run(this.#user);
+      }
 
       const upsert = this.#db.prepare(`
-        INSERT INTO card_state (card_id, favorite, owned, wishlist, updated_at) VALUES (?, ?, ?, ?, ?)
-        ON CONFLICT (card_id) DO UPDATE SET favorite = MAX(favorite, excluded.favorite),
+        INSERT INTO card_state (user_id, card_id, favorite, owned, wishlist, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT (user_id, card_id) DO UPDATE SET favorite = MAX(favorite, excluded.favorite),
           owned = MAX(owned, excluded.owned), wishlist = MAX(wishlist, excluded.wishlist), updated_at = excluded.updated_at`);
       for (const card of data.cards) {
         if (typeof card?.id !== 'string') continue;
-        upsert.run(card.id, Number(Boolean(card.favorite)), Math.max(0, Math.trunc(Number(card.owned)) || 0), Number(Boolean(card.wishlist)), now());
+        upsert.run(this.#user, card.id, Number(Boolean(card.favorite)), Math.max(0, Math.trunc(Number(card.owned)) || 0), Number(Boolean(card.wishlist)), now());
       }
 
-      const createBinder = this.#db.prepare('INSERT INTO binders (name, color, created_at) VALUES (?, ?, ?)');
+      const createBinder = this.#db.prepare('INSERT INTO binders (user_id, name, color, created_at) VALUES (?, ?, ?, ?)');
       const createSlot = this.#db.prepare('INSERT OR REPLACE INTO binder_slots (binder_id, position, card_id) VALUES (?, ?, ?)');
       for (const binder of data.binders) {
-        const { lastInsertRowid } = createBinder.run(cleanName(binder.name), cleanColor(binder.color), now());
+        const { lastInsertRowid } = createBinder.run(this.#user, cleanName(binder.name), cleanColor(binder.color), now());
         for (const slot of binder.slots ?? []) {
           if (typeof slot?.cardId === 'string') createSlot.run(lastInsertRowid, cleanPosition(slot.position), slot.cardId);
         }

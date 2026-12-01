@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildApp } from '../../server/app.js';
 import { buildFixture } from '../fixtures/build.js';
+import { ACCOUNT } from './account.js';
 
 const port = Number(process.argv[2] ?? 18181);
 const root = await mkdtemp(path.join(tmpdir(), 'museum-e2e-'));
@@ -17,6 +18,7 @@ const app = await buildApp({
   assetsDir,
   userdataDir: path.join(root, 'userdata'),
   webDir: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../dist'),
+  admin: ACCOUNT,
 });
 await app.listen({ port, host: '127.0.0.1' });
 console.log(`e2e app on http://127.0.0.1:${port} (library: ${root})`);

@@ -1,5 +1,9 @@
-<!-- The few choices a visitor can make about how the museum looks, behind one button in the bar. -->
+<!--
+  Behind one button in the bar: the few choices a visitor can make about how the museum
+  looks, and their account (the way to the back office, for administrators).
+-->
 <script>
+  import { isAdmin, session, signOut } from '../lib/session.js';
   import { choose, settings } from '../lib/settings.svelte.js';
 
   const GROUPS = [
@@ -53,6 +57,14 @@
         </div>
       {/each}
       <p class="note">中文名只替换宝可梦的名字，其余文字保持卡面原样。这些选择只保存在这台设备上。</p>
+      <div class="group account">
+        <p class="label" id="setting-account">账号 · <span class="who">{session.user.username}</span>{isAdmin() ? ' · 管理员' : ''}</p>
+        <div class="options" role="group" aria-labelledby="setting-account">
+          {#if isAdmin()}<a class="btn" href="#/admin" onclick={() => (open = false)}>管理后台</a>{/if}
+          <a class="btn" href="#/account" onclick={() => (open = false)}>修改密码</a>
+          <button class="btn" onclick={signOut}>退出登录</button>
+        </div>
+      </div>
     </div>
   {/if}
 </div>
@@ -134,6 +146,19 @@
     font-size: 13px;
     line-height: 1.45;
     color: var(--ink-faint);
+  }
+  .account {
+    padding-top: 16px;
+    border-top: 2px dashed var(--line-strong);
+  }
+  .account .label {
+    overflow-wrap: anywhere;
+  }
+  /* a name is written the way its owner wrote it */
+  .who {
+    text-transform: none;
+    letter-spacing: 0.02em;
+    color: var(--ink);
   }
 
   @media (max-width: 720px) {
