@@ -8,7 +8,7 @@
   import { api, media } from '../lib/api.js';
   import { slide } from 'svelte/transition';
   import { closeCard, href, openCard, route, setQuery, takeCardOrigin } from '../lib/router.svelte.js';
-  import { nameOf } from '../lib/settings.svelte.js';
+  import { L, nameOf, seriesOf, setNameOf } from '../lib/settings.svelte.js';
   import { neighborInList } from './CardGrid.svelte';
   import CollectionControls from './CollectionControls.svelte';
   import HoloCard from './HoloCard.svelte';
@@ -16,11 +16,29 @@
   let { id } = $props();
 
   const ZOOM_STEPS = [1, 1.7, 2.6];
-  const VARIANT_NAMES = { std: '标准', reverse: '反闪', pokeball: '精灵球闪', masterball: '大师球闪' };
+  // Names and notes are [English, Chinese].
+  const VARIANT_NAMES = {
+    std: ['Standard', '标准'],
+    reverse: ['Reverse holo', '反闪'],
+    pokeball: ['Poké Ball foil', '精灵球闪'],
+    masterball: ['Master Ball foil', '大师球闪'],
+  };
   const FIDELITY = {
-    authentic: { mark: '✦', title: '真实纹理', note: '使用这张卡专属的闪卡纹理，并由对应年代的原版效果渲染。' },
-    adapted: { mark: '✦', title: '真实纹理 · 效果适配', note: '闪卡纹理是这张卡专属的；光泽效果借用了相近年代的渲染方式。' },
-    simulated: { mark: '✧', title: '模拟效果', note: '这张卡没有可用的专属纹理，光泽是按稀有度模拟的，并非真实印刷工艺。' },
+    authentic: {
+      mark: '✦',
+      title: ['Real texture', '真实纹理'],
+      note: ['Uses this card’s own foil texture, rendered with the original effect of its era.', '使用这张卡专属的闪卡纹理，并由对应年代的原版效果渲染。'],
+    },
+    adapted: {
+      mark: '✦',
+      title: ['Real texture · adapted effect', '真实纹理 · 效果适配'],
+      note: ['The foil texture is this card’s own; the shine borrows the rendering of a nearby era.', '闪卡纹理是这张卡专属的；光泽效果借用了相近年代的渲染方式。'],
+    },
+    simulated: {
+      mark: '✧',
+      title: ['Simulated effect', '模拟效果'],
+      note: ['No texture of its own is available for this card: the shine is simulated from its rarity and is not the real print finish.', '这张卡没有可用的专属纹理，光泽是按稀有度模拟的，并非真实印刷工艺。'],
+    },
   };
 
   let card = $state(null);
@@ -292,7 +310,7 @@
 
 <svelte:window onkeydown={keydown} />
 
-<div class="viewer" class:leaving role="dialog" aria-modal="true" aria-label={nameOf(card) ?? '卡牌'}>
+<div class="viewer" class:leaving role="dialog" aria-modal="true" aria-label={nameOf(card) ?? L('Card', '卡牌')}>
   <!-- The stage and its controls share one box, so the controls are placed against
        the stage itself whatever size the layout gives it. -->
   <div class="exhibit">
@@ -321,8 +339,8 @@
         </div>
       {:else if missing}
         <div class="empty">
-          <h2>找不到这张卡</h2>
-          <p>它可能还没有下载，或者链接有误。</p>
+          <h2>{L('This card cannot be found', '找不到这张卡')}</h2>
+          <p>{L('It may not have been downloaded, or the link is wrong.', '它可能还没有下载，或者链接有误。')}</p>
         </div>
       {/if}
     </div>
@@ -331,60 +349,60 @@
       {#if card}
         <div class="title">
           <h1>{nameOf(card)}</h1>
-          <p class="label">{card.setName} · № {collectorNumber}</p>
+          <p class="label">{setNameOf(card)} · № {collectorNumber}</p>
         </div>
       {/if}
-      <button class="icon close" onclick={close} aria-label="关闭（Esc）" title="关闭（Esc）">
+      <button class="icon close" onclick={close} aria-label={L('Close (Esc)', '关闭（Esc）')} title={L('Close (Esc)', '关闭（Esc）')}>
         <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 5l14 14M19 5L5 19" /></svg>
       </button>
     </header>
 
     {#if previous}
-      <button class="step icon previous" onclick={() => step(previous, -1)} aria-label="上一张（←）" title="上一张（←）">
+      <button class="step icon previous" onclick={() => step(previous, -1)} aria-label={L('Previous card (←)', '上一张（←）')} title={L('Previous card (←)', '上一张（←）')}>
         <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 4l-8 8 8 8" /></svg>
       </button>
     {/if}
     {#if next}
-      <button class="step icon next" onclick={() => step(next, 1)} aria-label="下一张（→）" title="下一张（→）">
+      <button class="step icon next" onclick={() => step(next, 1)} aria-label={L('Next card (→)', '下一张（→）')} title={L('Next card (→)', '下一张（→）')}>
         <svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 4l8 8-8 8" /></svg>
       </button>
     {/if}
 
     {#if card}
-      <div class="tools" role="toolbar" aria-label="卡牌操作">
-        <button class="btn" onclick={() => (detailsOpen = !detailsOpen)} aria-expanded={detailsOpen} aria-controls="card-details" title="详情（I）">
+      <div class="tools" role="toolbar" aria-label={L('Card tools', '卡牌操作')}>
+        <button class="btn" onclick={() => (detailsOpen = !detailsOpen)} aria-expanded={detailsOpen} aria-controls="card-details" title={L('Details (I)', '详情（I）')}>
           <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5v.5" /></svg>
-          详情
+          {L('Details', '详情')}
         </button>
-        <button class="btn" onclick={() => holo.flip()} aria-pressed={flipped} title="翻面（F 或双击卡牌）">
+        <button class="btn" onclick={() => holo.flip()} aria-pressed={flipped} title={L('Flip (F, or double-click the card)', '翻面（F 或双击卡牌）')}>
           <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9a8 8 0 0114-3l2 2M20 15a8 8 0 01-14 3l-2-2M20 4v4h-4M4 20v-4h4" /></svg>
-          翻面
+          {L('Flip', '翻面')}
         </button>
         <span class="zoom">
-          <button class="btn ghost" onclick={zoomOut} disabled={zoom <= 1} aria-label="缩小" title="缩小（-）">−</button>
+          <button class="btn ghost" onclick={zoomOut} disabled={zoom <= 1} aria-label={L('Zoom out', '缩小')} title={L('Zoom out (-)', '缩小（-）')}>−</button>
           <span class="label">{Math.round(zoom * 100)}%</span>
-          <button class="btn ghost" onclick={zoomIn} disabled={zoom >= 3} aria-label="放大" title="放大（+）">+</button>
+          <button class="btn ghost" onclick={zoomIn} disabled={zoom >= 3} aria-label={L('Zoom in', '放大')} title={L('Zoom in (+)', '放大（+）')}>+</button>
         </span>
       </div>
     {/if}
   </div>
 
   {#if card && detailsOpen}
-    <aside class="sheet" id="card-details" aria-label="卡牌详情" transition:sheetMotion>
+    <aside class="sheet" id="card-details" aria-label={L('Card details', '卡牌详情')} transition:sheetMotion>
       <div class="slip">
-        <button class="icon shut" onclick={() => (detailsOpen = false)} aria-label="收起详情" title="收起详情">
+        <button class="icon shut" onclick={() => (detailsOpen = false)} aria-label={L('Close details', '收起详情')} title={L('Close details', '收起详情')}>
           <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 5l14 14M19 5L5 19" /></svg>
         </button>
-        <p class="label">{card.series} · {card.year ?? ''}</p>
+        <p class="label">{seriesOf(card)} · {card.year ?? ''}</p>
         <h2>{nameOf(card)}</h2>
         <a class="set" href={href(['set', card.setId])}>
           {#if card.setSymbol}<img src={media(card.setSymbol)} alt="" />{/if}
-          <span>{card.setName}</span>
+          <span>{setNameOf(card)}</span>
           <span class="label">№ {collectorNumber}</span>
         </a>
 
         {#if card.variants.length > 1}
-          <div class="variants" role="radiogroup" aria-label="印刷版本">
+          <div class="variants" role="radiogroup" aria-label={L('Print variant', '印刷版本')}>
             {#each card.variants as option (option.key)}
               <button
                 class="btn"
@@ -393,7 +411,7 @@
                 aria-pressed={option === variant}
                 onclick={() => setQuery({ variant: option.key === card.variants[0].key ? undefined : option.key }, { replace: true })}
               >
-                {VARIANT_NAMES[option.key] ?? option.key}
+                {VARIANT_NAMES[option.key] ? L(...VARIANT_NAMES[option.key]) : option.key}
               </button>
             {/each}
           </div>
@@ -401,8 +419,8 @@
 
         {#if fidelity}
           <p class="fidelity" class:simulated={variant.fidelity === 'simulated'}>
-            <strong><span aria-hidden="true">{fidelity.mark}</span> {fidelity.title}</strong>
-            {fidelity.note}
+            <strong><span aria-hidden="true">{fidelity.mark}</span> {L(...fidelity.title)}</strong>
+            {L(...fidelity.note)}
           </p>
         {/if}
 
@@ -410,31 +428,31 @@
 
         <dl>
           {#if nameOf(card) !== card.name}
-            <dt class="label">卡面原名</dt>
+            <dt class="label">{L('Printed name', '卡面原名')}</dt>
             <dd>{card.name}</dd>
           {/if}
           {#if card.rarity}
-            <dt class="label">稀有度</dt>
+            <dt class="label">{L('Rarity', '稀有度')}</dt>
             <dd><a href={href(['search'], { rarity: card.rarity })}>{card.rarity}</a></dd>
           {/if}
           {#if card.supertype}
-            <dt class="label">类别</dt>
+            <dt class="label">{L('Kind', '类别')}</dt>
             <dd>{[card.supertype, ...card.subtypes].join(' · ')}</dd>
           {/if}
           {#if card.types.length}
-            <dt class="label">属性</dt>
+            <dt class="label">{L('Type', '属性')}</dt>
             <dd>{card.types.join(' · ')}{card.hp ? ` · HP ${card.hp}` : ''}</dd>
           {/if}
           {#if card.artist}
-            <dt class="label">画师</dt>
+            <dt class="label">{L('Artist', '画师')}</dt>
             <dd><a href={href(['search'], { artist: card.artist })}>{card.artist}</a></dd>
           {/if}
           {#if card.releaseDate}
-            <dt class="label">发行</dt>
+            <dt class="label">{L('Released', '发行')}</dt>
             <dd>{card.releaseDate}</dd>
           {/if}
           {#if card.pokemon.length}
-            <dt class="label">宝可梦</dt>
+            <dt class="label">{L('Pokémon', '宝可梦')}</dt>
             <dd>
               {#each card.pokemon as species, index (species.dex)}
                 {index ? ' · ' : ''}<a href={href(['pokemon', String(species.dex)])}>{nameOf(species)}</a>

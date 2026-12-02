@@ -9,6 +9,7 @@ import { buildIndex } from '../tools/lib/db.js';
 import { derivedFiles, fetchAssets, planAssets, verifyAssets } from '../tools/lib/fetch.js';
 import { fileSize } from '../tools/lib/http.js';
 import { syncMetadata } from '../tools/lib/metadata.js';
+import { chineseSetNames } from './names.js';
 
 const stop = new AbortController();
 const send = (message) => process.send(message);
@@ -54,6 +55,7 @@ async function survey(assetsDir, catalog) {
       id: set.id,
       name: set.name,
       series: set.series,
+      ...chineseSetNames(set.id, set.series),
       releaseDate: set.releaseDate ?? '',
       cards: set.cardCount,
       textured: set.textured,

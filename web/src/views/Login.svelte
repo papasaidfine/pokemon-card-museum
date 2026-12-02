@@ -1,56 +1,79 @@
 <!-- The door: shown instead of the museum until someone signs in. It loads nothing from the library. -->
 <script>
   import { session, signIn } from '../lib/session.js';
-
-  const MESSAGES = { 401: '用户名或密码不对。', 429: '尝试次数太多，请过 15 分钟再试。' };
+  import { choose, L, settings } from '../lib/settings.svelte.js';
 
   let username = $state('');
   let password = $state('');
   let busy = $state(false);
-  let error = $state('');
+  // What went wrong with the last attempt: an HTTP status, or 'offline'.
+  let failure = $state(null);
+
+  const error = $derived(
+    failure === null
+      ? ''
+      : failure === 401
+        ? L('Wrong user name or password.', '用户名或密码不对。')
+        : failure === 429
+          ? L('Too many attempts. Try again in 15 minutes.', '尝试次数太多，请过 15 分钟再试。')
+          : failure === 'offline'
+            ? L('Cannot reach the museum. Check that the app is still running.', '连接不上展馆，请确认应用仍在运行。')
+            : L('Sign-in failed. Try again later.', '登录失败，请稍后再试。'),
+  );
 
   async function submit(event) {
     event.preventDefault();
     busy = true;
-    error = '';
+    failure = null;
     try {
       const status = await signIn(username, password);
       if (status === 200) return; // the page is reloading into the museum
-      error = MESSAGES[status] ?? '登录失败，请稍后再试。';
+      failure = status;
     } catch {
-      error = '连接不上展馆，请确认应用仍在运行。';
+      failure = 'offline';
     }
     busy = false;
   }
 </script>
 
-<header class="bar"><span class="name">Card Museum</span></header>
+<header class="bar"><span class="name">{L('Card Museum', '卡牌博物馆')}</span></header>
 
 <main>
   <form class="ticket" onsubmit={submit}>
     <div class="stub">
       <img src="/favicon.svg" alt="" width="52" height="52" />
-      <p class="label">Admit one</p>
+      <p class="label">{L('Admit one', '入场券')}</p>
     </div>
     <div class="body">
-      <p class="label">凭账号入场</p>
-      <h1>登录</h1>
+      <p class="label">{L('Admission by account', '凭账号入场')}</p>
+      <h1>{L('Sign in', '登录')}</h1>
       {#if !session.ready}
         <p class="notice error" role="alert">
-          还没有管理员账号。在 <code>.env</code> 里设置 <code>ADMIN_PASSWORD</code>（至少 8 位），然后重新创建容器。
+          {#if settings.language === 'zh'}
+            还没有管理员账号。在 <code>.env</code> 里设置 <code>ADMIN_PASSWORD</code>（至少 8 位），然后重新创建容器。
+          {:else}
+            There is no administrator account yet. Set <code>ADMIN_PASSWORD</code> (at least 8 characters) in <code>.env</code>, then
+            re-create the container.
+          {/if}
         </p>
       {/if}
       <label>
-        <span class="label">用户名</span>
+        <span class="label">{L('User name', '用户名')}</span>
         <input class="field" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" bind:value={username} required />
       </label>
       <label>
-        <span class="label">密码</span>
+        <span class="label">{L('Password', '密码')}</span>
         <input class="field" type="password" name="password" autocomplete="current-password" bind:value={password} required />
       </label>
       {#if error}<p class="notice error" role="alert">{error}</p>{/if}
-      <button class="btn primary" disabled={busy}>进入展厅</button>
-      <p class="hint">账号由管理员创建。</p>
+      <button class="btn primary" disabled={busy}>{L('Enter the museum', '进入展厅')}</button>
+      <p class="hint">
+        {L('Accounts are created by the administrator.', '账号由管理员创建。')}
+        <!-- the settings are behind the door; the language is the one choice needed in front of it -->
+        <button class="language" type="button" onclick={() => choose('language', settings.language === 'zh' ? 'en' : 'zh')}>
+          {settings.language === 'zh' ? 'English' : '中文'}
+        </button>
+      </p>
     </div>
   </form>
 </main>
@@ -67,6 +90,7 @@
   }
   .name {
     font: italic 800 26px/1 var(--font-display);
+    font-synthesis: weight;
     letter-spacing: 0.01em;
     text-transform: uppercase;
     color: var(--accent);
@@ -136,8 +160,21 @@
     font-size: 0.95em;
   }
   .hint {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
     font-size: 13px;
     color: var(--ink-faint);
+  }
+  .language {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
   }
 
   @media (max-width: 520px) {

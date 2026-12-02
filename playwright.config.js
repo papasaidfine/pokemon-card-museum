@@ -16,6 +16,9 @@ export default defineConfig({
   use: {
     baseURL: external ?? `http://127.0.0.1:${port}`,
     storageState: SESSION_FILE,
+    // A visitor's first language follows the browser. The suite reads the museum in Chinese;
+    // the tests about the language setting switch to English themselves.
+    locale: 'zh-CN',
     trace: 'retain-on-failure',
   },
   projects: [

@@ -2,6 +2,7 @@
 <script>
   import { api } from '../lib/api.js';
   import { href } from '../lib/router.svelte.js';
+  import { L } from '../lib/settings.svelte.js';
 
   let { cardId } = $props();
 
@@ -44,7 +45,8 @@
     try {
       const { position } = await api.post(`/binders/${id}/cards`, { cardId });
       state = { ...state, binders: [...new Set([...state.binders, id])] };
-      notice = `已放入《${binder.name}》第 ${Math.floor(position / 9) + 1} 页`;
+      const page = Math.floor(position / 9) + 1;
+      notice = L(`Added to “${binder.name}”, page ${page}`, `已放入《${binder.name}》第 ${page} 页`);
       failed = false;
     } catch {
       failed = true;
@@ -56,32 +58,32 @@
   <div class="controls">
     <div class="row">
       <button class="btn" aria-pressed={state.favorite} onclick={() => update({ favorite: !state.favorite })}>
-        <span aria-hidden="true">{state.favorite ? '♥' : '♡'}</span> 最爱
+        <span aria-hidden="true">{state.favorite ? '♥' : '♡'}</span> {L('Favorite', '最爱')}
       </button>
       <button class="btn" aria-pressed={state.wishlist} onclick={() => update({ wishlist: !state.wishlist })}>
-        <span aria-hidden="true">{state.wishlist ? '★' : '☆'}</span> 愿望单
+        <span aria-hidden="true">{state.wishlist ? '★' : '☆'}</span> {L('Wishlist', '愿望单')}
       </button>
       <span class="owned" class:has={state.owned > 0}>
-        <span class="label">拥有</span>
-        <button class="btn ghost" onclick={() => update({ owned: state.owned - 1 })} disabled={state.owned <= 0} aria-label="减少拥有数量">−</button>
+        <span class="label">{L('Owned', '拥有')}</span>
+        <button class="btn ghost" onclick={() => update({ owned: state.owned - 1 })} disabled={state.owned <= 0} aria-label={L('One fewer owned', '减少拥有数量')}>−</button>
         <output aria-live="polite">{state.owned}</output>
-        <button class="btn ghost" onclick={() => update({ owned: state.owned + 1 })} aria-label="增加拥有数量">+</button>
+        <button class="btn ghost" onclick={() => update({ owned: state.owned + 1 })} aria-label={L('One more owned', '增加拥有数量')}>+</button>
       </span>
     </div>
 
     {#if binders.length}
-      <select class="field" onchange={addToBinder} aria-label="放入收藏册">
-        <option value="">放入收藏册…</option>
+      <select class="field" onchange={addToBinder} aria-label={L('Add to a binder', '放入收藏册')}>
+        <option value="">{L('Add to a binder…', '放入收藏册…')}</option>
         {#each binders as binder (binder.id)}
-          <option value={binder.id}>{binder.name}{state.binders.includes(binder.id) ? '（已在其中）' : ''}</option>
+          <option value={binder.id}>{binder.name}{state.binders.includes(binder.id) ? L(' (already in it)', '（已在其中）') : ''}</option>
         {/each}
       </select>
     {:else}
-      <a class="hint" href={href(['binders'])}>还没有收藏册，去创建一本 →</a>
+      <a class="hint" href={href(['binders'])}>{L('No binders yet. Make one →', '还没有收藏册，去创建一本 →')}</a>
     {/if}
 
     {#if notice}<p class="notice" role="status">{notice}</p>{/if}
-    {#if failed}<p class="notice error" role="alert">没有保存成功，请检查与收藏馆的连接后重试。</p>{/if}
+    {#if failed}<p class="notice error" role="alert">{L('That was not saved. Check the connection to the museum and try again.', '没有保存成功，请检查与收藏馆的连接后重试。')}</p>{/if}
   </div>
 {/if}
 

@@ -20,7 +20,7 @@
   import { onMount, untrack } from 'svelte';
   import { api, media } from '../lib/api.js';
   import { href, openCard, route } from '../lib/router.svelte.js';
-  import { nameOf } from '../lib/settings.svelte.js';
+  import { L, nameOf } from '../lib/settings.svelte.js';
 
   let {
     /** Filters for GET /api/cards. A new object identity with the same content does not refetch. */
@@ -203,9 +203,9 @@
               <span class="caption label">
                 <span class="text">{captionOf(cell.card)}</span>
                 {#if cell.card.fidelity === 'authentic' || cell.card.fidelity === 'adapted'}
-                  <span class="foil" title="有真实专属闪卡纹理">✦</span>
+                  <span class="foil" title={L('Has its own real foil texture', '有真实专属闪卡纹理')}>✦</span>
                 {:else if cell.card.fidelity === 'simulated'}
-                  <span class="foil simulated" title="模拟闪卡效果">✧</span>
+                  <span class="foil simulated" title={L('Simulated foil', '模拟闪卡效果')}>✧</span>
                 {/if}
               </span>
             </a>
@@ -219,11 +219,11 @@
 </div>
 
 {#if failed}
-  <p class="empty">读取卡牌列表失败，请检查应用是否仍在运行。</p>
+  <p class="empty">{L('Could not load the cards. Check that the app is still running.', '读取卡牌列表失败，请检查应用是否仍在运行。')}</p>
 {:else if !items && total === 0}
   <div class="empty">
-    <h2>这里还没有展品</h2>
-    <p>没有符合条件的卡牌。</p>
+    <h2>{L('Nothing on show here yet', '这里还没有展品')}</h2>
+    <p>{L('No cards match.', '没有符合条件的卡牌。')}</p>
   </div>
 {/if}
 

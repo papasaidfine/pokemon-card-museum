@@ -4,11 +4,13 @@
   import { api, media } from '../lib/api.js';
   import { href, route, setQuery } from '../lib/router.svelte.js';
   import { BINDER_COLORS, coverColor } from '../lib/binders.js';
+  import { L, some } from '../lib/settings.svelte.js';
 
+  // `label` and `empty` are [English, Chinese].
   const LISTS = [
-    { key: 'favorites', label: '最爱', count: 'favorites', empty: '在任意卡牌的展品说明里点“最爱”，它就会出现在这里。' },
-    { key: 'owned', label: '已拥有', count: 'owned', empty: '在卡牌的展品说明里记录拥有数量，它就会出现在这里。' },
-    { key: 'wishlist', label: '愿望单', count: 'wishlist', empty: '把想要的卡牌加入愿望单，它就会出现在这里。' },
+    { key: 'favorites', label: ['Favorites', '最爱'], count: 'favorites', empty: ['Tap “Favorite” in any card’s details and it will show up here.', '在任意卡牌的展品说明里点“最爱”，它就会出现在这里。'] },
+    { key: 'owned', label: ['Owned', '已拥有'], count: 'owned', empty: ['Record how many you own in a card’s details and it will show up here.', '在卡牌的展品说明里记录拥有数量，它就会出现在这里。'] },
+    { key: 'wishlist', label: ['Wishlist', '愿望单'], count: 'wishlist', empty: ['Put a card you want on the wishlist and it will show up here.', '把想要的卡牌加入愿望单，它就会出现在这里。'] },
   ];
 
   let binders = $state.raw(null);
@@ -27,7 +29,7 @@
     try {
       [binders, summary] = await Promise.all([api.get('/binders'), api.get('/collection/summary')]);
     } catch {
-      error = '无法读取收藏数据，请确认应用仍在运行。';
+      error = L('Could not load the collection. Check that the app is still running.', '无法读取收藏数据，请确认应用仍在运行。');
     }
   }
 
@@ -60,27 +62,30 @@
     error = '';
     try {
       const data = JSON.parse(await file.text());
-      const replace = confirm(
+      const replace = confirm(L(
+        'Replace the whole collection with this file?\n\nOK = replace (the binders, favorites and owned counts you have now are cleared)\nCancel = merge (keep what you have; the file’s binders are added as new ones)',
         '要用这个文件“替换”当前的全部收藏数据吗？\n\n确定 = 替换（现有的收藏册、最爱、拥有记录会被清除）\n取消 = 合并（保留现有数据，文件里的收藏册作为新的收藏册加入）',
-      );
+      ));
       const result = await api.post('/collection/import', { data, mode: replace ? 'replace' : 'merge' });
-      message = `已导入 ${result.cards} 条卡牌记录和 ${result.binders} 本收藏册。`;
+      message = L(`Imported ${some(result.cards, 'card record')} and ${some(result.binders, 'binder')}.`, `已导入 ${result.cards} 条卡牌记录和 ${result.binders} 本收藏册。`);
       await refresh();
       setQuery({ list: list.key }, { replace: true });
     } catch (failure) {
-      error = failure instanceof SyntaxError ? '这个文件不是有效的收藏数据文件。' : `导入失败：${failure.message}`;
+      error = failure instanceof SyntaxError
+        ? L('This file is not a collection backup.', '这个文件不是有效的收藏数据文件。')
+        : L(`The import failed: ${failure.message}`, `导入失败：${failure.message}`);
     }
   }
 </script>
 
 <div class="page">
   <header class="page-head">
-    <p class="label">我的收藏</p>
+    <p class="label">{L('My collection', '我的收藏')}</p>
     <div class="row">
-      <h1>收藏册</h1>
+      <h1>{L('Binders', '收藏册')}</h1>
       <span class="actions">
-        <a class="btn" href="/api/collection/export" download>导出备份</a>
-        <button class="btn" onclick={() => fileInput.click()}>导入</button>
+        <a class="btn" href="/api/collection/export" download>{L('Export a backup', '导出备份')}</a>
+        <button class="btn" onclick={() => fileInput.click()}>{L('Import', '导入')}</button>
         <input bind:this={fileInput} type="file" accept="application/json,.json" hidden onchange={importFile} />
       </span>
     </div>
@@ -96,7 +101,7 @@
             {#if binder.cover}<img src={media(binder.cover)} alt="" loading="lazy" />{/if}
           </span>
           <span class="name">{binder.name}</span>
-          <span class="label">{binder.cardCount} 张</span>
+          <span class="label">{L(some(binder.cardCount, 'card'), `${binder.cardCount} 张`)}</span>
         </a>
       </li>
     {/each}
@@ -104,30 +109,30 @@
       {#if creating}
         <form class="new" onsubmit={create}>
           <!-- svelte-ignore a11y_autofocus -->
-          <input class="field" bind:value={name} placeholder="收藏册名称" maxlength="80" aria-label="收藏册名称" autofocus />
-          <div class="swatches" role="radiogroup" aria-label="封面颜色">
+          <input class="field" bind:value={name} placeholder={L('Binder name', '收藏册名称')} maxlength="80" aria-label={L('Binder name', '收藏册名称')} autofocus />
+          <div class="swatches" role="radiogroup" aria-label={L('Cover color', '封面颜色')}>
             {#each BINDER_COLORS as option (option.key)}
               <button
                 type="button"
                 role="radio"
                 aria-checked={color === option.key}
-                aria-label={option.label}
-                title={option.label}
+                aria-label={L(...option.label)}
+                title={L(...option.label)}
                 style:--cover={option.value}
                 onclick={() => (color = option.key)}
               ></button>
             {/each}
           </div>
           <div class="row">
-            <button class="btn primary" disabled={!name.trim()}>创建</button>
-            <button class="btn ghost" type="button" onclick={() => (creating = false)}>取消</button>
+            <button class="btn primary" disabled={!name.trim()}>{L('Create', '创建')}</button>
+            <button class="btn ghost" type="button" onclick={() => (creating = false)}>{L('Cancel', '取消')}</button>
           </div>
         </form>
       {:else}
         <button class="book add" onclick={() => (creating = true)}>
           <span class="cover"><span class="plus">+</span></span>
-          <span class="name">新建收藏册</span>
-          <span class="label">3 × 3 卡位</span>
+          <span class="name">{L('New binder', '新建收藏册')}</span>
+          <span class="label">{L('3 × 3 pockets', '3 × 3 卡位')}</span>
         </button>
       {/if}
     </li>
@@ -146,17 +151,17 @@
             setQuery({ list: option.key }, { replace: true });
           }}
         >
-          {option.label}
+          {L(...option.label)}
           {#if summary}<span class="label">{summary[option.count]}</span>{/if}
         </button>
       {/each}
       {#if summary && list.key === 'owned' && summary.copies > summary.owned}
-        <span class="label">共 {summary.copies} 张实体卡</span>
+        <span class="label">{L(`${some(summary.copies, 'physical card')} in all`, `共 ${summary.copies} 张实体卡`)}</span>
       {/if}
     </div>
 
     {#if cards && !cards.length}
-      <p class="empty">{list.empty}</p>
+      <p class="empty">{L(...list.empty)}</p>
     {:else if cards}
       {#key list.key}<CardGrid items={cards} caption="name" />{/key}
     {/if}

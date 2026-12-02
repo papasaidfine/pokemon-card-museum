@@ -4,11 +4,16 @@
 -->
 <script>
   import { isAdmin, session, signOut } from '../lib/session.js';
-  import { choose, settings } from '../lib/settings.svelte.js';
+  import { choose, L, settings } from '../lib/settings.svelte.js';
 
+  // Labels are [English, Chinese]; each language is offered under its own name.
   const GROUPS = [
-    { key: 'names', label: '宝可梦名称', options: [['en', 'English'], ['zh', '中文']] },
-    { key: 'theme', label: '外观', options: [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']] },
+    { key: 'language', label: ['Language', '语言'], options: [['en', ['English', 'English']], ['zh', ['中文', '中文']]] },
+    {
+      key: 'theme',
+      label: ['Appearance', '外观'],
+      options: [['light', ['Light', '浅色']], ['dark', ['Dark', '深色']], ['system', ['Match system', '跟随系统']]],
+    },
   ];
 
   let open = $state(false);
@@ -28,7 +33,7 @@
 <svelte:window onpointerdown={outside} onkeydown={keydown} />
 
 <div class="settings" bind:this={root}>
-  <button class="toggle" onclick={() => (open = !open)} aria-expanded={open} aria-controls="settings-panel" aria-label="设置" title="设置">
+  <button class="toggle" onclick={() => (open = !open)} aria-expanded={open} aria-controls="settings-panel" aria-label={L('Settings', '设置')} title={L('Settings', '设置')}>
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
       <path d="M4 7h8.5M17.5 7H20M4 17h2.5M11.5 17H20" />
       <circle cx="15" cy="7" r="2.5" />
@@ -37,10 +42,10 @@
   </button>
 
   {#if open}
-    <div class="panel" id="settings-panel" role="group" aria-label="设置">
+    <div class="panel" id="settings-panel" role="group" aria-label={L('Settings', '设置')}>
       {#each GROUPS as group (group.key)}
         <div class="group">
-          <p class="label" id="setting-{group.key}">{group.label}</p>
+          <p class="label" id="setting-{group.key}">{L(...group.label)}</p>
           <div class="options" role="radiogroup" aria-labelledby="setting-{group.key}">
             {#each group.options as [value, label] (value)}
               <button
@@ -50,19 +55,26 @@
                 aria-pressed={settings[group.key] === value}
                 onclick={() => choose(group.key, value)}
               >
-                {label}
+                {L(...label)}
               </button>
             {/each}
           </div>
         </div>
       {/each}
-      <p class="note">中文名只替换宝可梦的名字，其余文字保持卡面原样。这些选择只保存在这台设备上。</p>
+      <p class="note">
+        {L(
+          'These choices are saved on this device only.',
+          '中文模式下，宝可梦用官方中文名，系列名是本馆自己的译名，卡面上的其余文字保持原样。这些选择只保存在这台设备上。',
+        )}
+      </p>
       <div class="group account">
-        <p class="label" id="setting-account">账号 · <span class="who">{session.user.username}</span>{isAdmin() ? ' · 管理员' : ''}</p>
+        <p class="label" id="setting-account">
+          {L('Account', '账号')} · <span class="who">{session.user.username}</span>{isAdmin() ? L(' · administrator', ' · 管理员') : ''}
+        </p>
         <div class="options" role="group" aria-labelledby="setting-account">
-          {#if isAdmin()}<a class="btn" href="#/admin" onclick={() => (open = false)}>管理后台</a>{/if}
-          <a class="btn" href="#/account" onclick={() => (open = false)}>修改密码</a>
-          <button class="btn" onclick={signOut}>退出登录</button>
+          {#if isAdmin()}<a class="btn" href="#/admin" onclick={() => (open = false)}>{L('Back office', '管理后台')}</a>{/if}
+          <a class="btn" href="#/account" onclick={() => (open = false)}>{L('Change password', '修改密码')}</a>
+          <button class="btn" onclick={signOut}>{L('Sign out', '退出登录')}</button>
         </div>
       </div>
     </div>
@@ -135,6 +147,7 @@
   }
   .options {
     display: flex;
+    flex-wrap: wrap; /* three English labels are wider than the panel: the last drops to its own row */
     gap: 6px;
   }
   .options .btn {

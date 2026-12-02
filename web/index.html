@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,12 +13,18 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Card Museum</title>
     <script>
-      // The saved appearance, applied before first paint so a dark page never flashes light.
-      // web/src/lib/settings.svelte.js owns this setting and keeps it in step afterwards.
+      // The saved appearance and language, applied before first paint so a dark page never
+      // flashes light and the tab never shows the other language's name.
+      // web/src/lib/settings.svelte.js owns these settings and keeps them in step afterwards.
       try {
-        var theme = (JSON.parse(localStorage.getItem('museum.settings')) || {}).theme;
-        if (theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        var saved = JSON.parse(localStorage.getItem('museum.settings')) || {};
+        if (saved.theme === 'dark' || (saved.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.dataset.theme = 'dark';
+        }
+        var language = saved.language || saved.names || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
+        if (language === 'zh') {
+          document.documentElement.lang = 'zh-CN';
+          document.title = '卡牌博物馆';
         }
       } catch (error) {}
     </script>

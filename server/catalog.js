@@ -5,7 +5,7 @@
 import { statSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { chineseCardName, species, splitQuery } from './names.js';
+import { chineseCardName, chineseSetNames, species, splitQuery } from './names.js';
 
 const CHECK_INTERVAL_MS = 2000;
 const MAX_PAGE = 200;
@@ -76,7 +76,7 @@ export class Catalog {
     const sets = db.prepare(`
       SELECT id, name, series, release_date AS releaseDate, year, printed_total AS printedTotal,
              total, card_count AS cardCount, logo, symbol
-      FROM sets ORDER BY release_date, id`).all();
+      FROM sets ORDER BY release_date, id`).all().map((set) => ({ ...set, ...chineseSetNames(set.id, set.series) }));
     return { ready: true, cards: Number(meta.card_count ?? 0), builtAt: meta.built_at ?? null, sets };
   }
 
@@ -186,6 +186,9 @@ export class Catalog {
       SELECT p.dex, p.name FROM card_pokemon cp JOIN pokemon p ON p.dex = cp.dex
       WHERE cp.card_id = ? ORDER BY p.dex`).all(id).map(named);
     card.nameZh = chineseCardName(card.name, card.pokemon.map((entry) => entry.dex));
+    const set = chineseSetNames(card.setId, card.series);
+    card.setNameZh = set.nameZh;
+    card.seriesZh = set.seriesZh;
     const neighbor = (comparison, direction) => db
       .prepare(`SELECT id FROM cards WHERE set_id = ? AND sort ${comparison} ? ORDER BY sort ${direction} LIMIT 1`)
       .get(card.setId, card.sort)?.id ?? null;

@@ -12,7 +12,7 @@
   import { onMount } from 'svelte';
   import { Spring } from 'svelte/motion';
   import { CARD_BACK, media } from '../lib/api.js';
-  import { nameOf } from '../lib/settings.svelte.js';
+  import { L, nameOf } from '../lib/settings.svelte.js';
 
   let {
     card,
@@ -298,7 +298,7 @@
         class="card__rotator"
         style:touch-action={pannable ? 'pan-x pan-y' : 'none'}
         style:cursor={mode !== 'inspect' ? 'default' : pannable ? 'inherit' : 'grab'}
-        aria-label="{nameOf(card)}，{flipped ? '背面' : '正面'}。拖动可旋转卡牌。"
+        aria-label={L(`${nameOf(card)}, ${flipped ? 'back' : 'front'}. Drag to turn the card.`, `${nameOf(card)}，${flipped ? '背面' : '正面'}。拖动可旋转卡牌。`)}
         onpointerdown={pointerdown}
         onpointermove={pointermove}
         onpointerup={pointerup}
@@ -312,7 +312,7 @@
           {#key card.front}
             <img
               src={media(card.front)}
-              alt="{nameOf(card)} 卡牌正面"
+              alt={L(`Front of ${nameOf(card)}`, `${nameOf(card)} 卡牌正面`)}
               width="660"
               height="921"
               draggable="false"

@@ -2,6 +2,7 @@
 // Every test starts signed in as the administrator (sign-in.js) and enforces the offline
 // rule: the page may only talk to the app itself (offline.js).
 
+import { ACCOUNT } from './account.js';
 import { expect, test } from './offline.js';
 
 const viewer = (page) => page.getByRole('dialog');
@@ -11,6 +12,13 @@ const landed = (page) =>
   viewer(page).locator('.mount').evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)));
 // Everything there is to read about a card, and its collection controls, are in the details sheet.
 const details = (page) => viewer(page).getByRole('complementary', { name: '卡牌详情' });
+// The suite's browser speaks Chinese; this switches the museum to English from the settings panel.
+const inEnglish = async (page) => {
+  await page.getByRole('button', { name: '设置' }).click();
+  await page.getByRole('radio', { name: 'English' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+};
 const openDetails = async (page) => {
   await viewer(page).getByRole('button', { name: '详情', exact: true }).click();
   await expect(details(page)).toBeVisible();
@@ -18,9 +26,9 @@ const openDetails = async (page) => {
 
 test('the entrance lists every wing and its sets', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Museum');
-  await expect(page.getByRole('heading', { level: 2, name: 'Base' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Sword & Shield' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('博物馆');
+  await expect(page.getByRole('heading', { level: 2, name: '最初系列' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '剑&盾' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Fixture Beta/ })).toBeVisible();
   // The showpiece is a real interactive card, already lit.
   await expect(page.locator('.showpiece .card')).toBeVisible();
@@ -33,7 +41,7 @@ test('a set opens as a grid; a card opens in the viewer and Escape returns to th
   await expect(cards).toHaveCount(20);
 
   await cards.nth(4).click();
-  await expect(viewer(page).getByRole('heading', { level: 1 })).toHaveText('Mewtwo V');
+  await expect(viewer(page).getByRole('heading', { level: 1 })).toHaveText('超梦 V');
   await expect(page).toHaveURL(/card=fx1-5/);
 
   await page.keyboard.press('Escape');
@@ -60,7 +68,7 @@ test('a card is lifted out of its place in the list and put back; its details wa
   expect(held.width).toBeGreaterThan(slot.width * 1.8);
 
   // Only the name and number are shown at first.
-  await expect(viewer(page).getByRole('heading', { level: 1 })).toHaveText('Mewtwo V');
+  await expect(viewer(page).getByRole('heading', { level: 1 })).toHaveText('超梦 V');
   await expect(details(page)).toHaveCount(0);
   await expect(viewer(page).getByText('稀有度')).toHaveCount(0);
   const toggle = viewer(page).getByRole('button', { name: '详情', exact: true });
@@ -225,11 +233,11 @@ test('printings of the same card switch engine effect', async ({ page }) => {
 test('arrow keys step through the cards of the list', async ({ page }) => {
   await page.goto('/#/set/fx1');
   await page.locator('.grid li a').first().click();
-  await expect(viewer(page).getByRole('heading', { level: 1 })).toHaveText('Pikachu');
+  await expect(viewer(page).getByRole('heading', { level: 1 })).toHaveText('皮卡丘');
   await page.keyboard.press('ArrowRight');
-  await expect(viewer(page).getByRole('heading', { level: 1 })).toHaveText('Charizard');
+  await expect(viewer(page).getByRole('heading', { level: 1 })).toHaveText('喷火龙');
   await page.keyboard.press('ArrowLeft');
-  await expect(viewer(page).getByRole('heading', { level: 1 })).toHaveText('Pikachu');
+  await expect(viewer(page).getByRole('heading', { level: 1 })).toHaveText('皮卡丘');
 });
 
 test('search finds cards by name and narrows with filters @phone', async ({ page }) => {
@@ -253,38 +261,37 @@ test('a link that filters the search shows which filter it set', async ({ page }
   await expect(page.getByText('18 张卡牌', { exact: true })).toBeVisible();
 });
 
-test('a Pokémon is found by its Chinese name, whatever language the names are shown in @phone', async ({ page }) => {
+test('a Pokémon is found by its Chinese name, whichever language is on show @phone', async ({ page }) => {
   await page.goto('/#/search');
   await page.getByRole('searchbox', { name: '搜索卡牌' }).fill('皮卡丘');
   await expect(page.getByText('6 张卡牌', { exact: true })).toBeVisible();
-  await expect(page.locator('.grid li .caption').first()).toContainText('Pikachu');
+  await expect(page.locator('.grid li .caption').first()).toContainText('皮卡丘');
 
   await page.goto('/#/pokemon');
   await page.getByRole('searchbox', { name: '筛选宝可梦' }).fill('喷火');
-  await expect(page.getByRole('link', { name: /Charizard/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /喷火龙/ })).toBeVisible();
   await expect(page.getByText('1 只宝可梦')).toBeVisible();
+
+  await inEnglish(page);
+  await expect(page.getByRole('link', { name: /Charizard/ })).toBeVisible();
+  await expect(page.getByText('1 Pokémon')).toBeVisible();
+  await page.goto('/#/search?q=皮卡丘');
+  await expect(page.getByText('6 cards', { exact: true })).toBeVisible();
+  await expect(page.locator('.grid li .caption').first()).toContainText('Pikachu');
 });
 
-test('settings switch Pokémon names to Chinese and the museum to dark, and both are remembered @phone', async ({ page }) => {
+test('the language setting changes the whole museum, the appearance setting darkens it, and both are remembered @phone', async ({ page }) => {
   await page.goto('/#/search?q=pikachu&set=fx1');
-  await expect(page.locator('.grid li .caption').first()).toContainText('Pikachu');
-  const cloth = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-  const light = await cloth();
-
-  await page.getByRole('button', { name: '设置' }).click();
-  await page.getByRole('radio', { name: '中文' }).click();
-  await page.getByRole('radio', { name: '深色' }).click();
+  // A browser set to Chinese starts in Chinese: the name on the door, the menu, the names.
+  await expect(page).toHaveTitle('卡牌博物馆');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  await expect(page.locator('.bar .name')).toHaveText('卡牌博物馆');
+  await expect(page.getByRole('navigation', { name: '主导航' }).getByRole('link')).toHaveText(['展厅', '图鉴', '搜索', '收藏']);
   await expect(page.locator('.grid li .caption').first()).toContainText('皮卡丘');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  expect(await cloth()).not.toBe(light);
   // Only the Pokémon's name is translated: "Pikachu V" keeps its suffix.
   await expect(page.locator('.grid li .caption').filter({ hasText: '皮卡丘 V' })).toHaveCount(1);
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('radio', { name: '中文' })).toHaveCount(0);
-
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('.grid li .caption').first()).toContainText('皮卡丘');
+  const cloth = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  const light = await cloth();
 
   // The card itself: Chinese in the title, the printed name kept in the details.
   await page.locator('.grid li a').first().click();
@@ -292,6 +299,101 @@ test('settings switch Pokémon names to Chinese and the museum to dark, and both
   await openDetails(page);
   await expect(details(page).getByText('卡面原名')).toBeVisible();
   await expect(details(page).getByRole('link', { name: '皮卡丘', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(viewer(page)).toHaveCount(0);
+
+  await page.getByRole('button', { name: '设置' }).click();
+  await page.getByRole('radio', { name: 'English' }).click();
+  await page.getByRole('radio', { name: 'Dark' }).click();
+  await expect(page).toHaveTitle('Card Museum');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('.bar .name')).toHaveText('Card Museum');
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['Gallery', 'Pokédex', 'Search', 'Collection']);
+  await expect(page.locator('.grid li .caption').first()).toContainText('Pikachu');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await cloth()).not.toBe(light);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('radio', { name: 'English' })).toHaveCount(0);
+
+  await page.reload();
+  await expect(page).toHaveTitle('Card Museum');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+  await expect(page.locator('.grid li .caption').first()).toContainText('Pikachu');
+});
+
+test('in English nothing on any page is left in Chinese; in Chinese the wings carry their Chinese names', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 2, name: '剑&盾' })).toBeVisible();
+  await page.goto('/#/set/fx1?card=fx1-4');
+  await openDetails(page);
+  await expect(details(page).getByText(/^剑&盾 · /)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
+  await inEnglish(page);
+  // Text, and what a screen reader or a tooltip would say. The Pokédex filter shows both
+  // languages on purpose, and the tests' own binders and accounts may be named anything.
+  const chineseLeft = () => page.evaluate(() => {
+    const han = /\p{Script=Han}/u;
+    const found = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (han.test(node.textContent) && !node.parentElement.closest('script, style')) found.push(node.textContent.trim());
+    }
+    for (const element of document.querySelectorAll('[aria-label], [title], [placeholder], [alt]')) {
+      for (const attribute of ['aria-label', 'title', 'placeholder', 'alt']) {
+        const value = element.getAttribute(attribute) ?? '';
+        if (han.test(value) && value !== '皮卡丘 / Pikachu / 25') found.push(`${attribute}=${value}`);
+      }
+    }
+    return found;
+  });
+  const pages = {
+    '/#/': page.getByRole('heading', { level: 2, name: 'Sword & Shield' }),
+    '/#/set/fx1': page.getByRole('heading', { level: 1, name: 'Fixture Alpha' }),
+    '/#/set/nowhere': page.getByRole('heading', { name: 'This set is not in the museum yet' }),
+    '/#/pokemon': page.getByRole('heading', { level: 1, name: 'Pokédex' }),
+    '/#/pokemon/25': page.getByRole('heading', { level: 1, name: 'Pikachu' }),
+    '/#/search?q=pikachu': page.getByText('6 cards', { exact: true }),
+    '/#/search?q=zzzz': page.getByText('No cards match.'),
+    '/#/binders': page.getByRole('heading', { level: 1, name: 'Binders' }),
+    '/#/account': page.getByRole('heading', { level: 1, name: ACCOUNT.username }),
+    '/#/admin': page.getByText(/\d+ fully downloaded/),
+    '/#/admin/users': page.getByRole('heading', { name: 'New account' }),
+    '/#/nowhere': page.getByRole('heading', { name: 'This room does not exist' }),
+  };
+  for (const [url, landmark] of Object.entries(pages)) {
+    await page.goto(url);
+    await expect(landmark).toBeVisible();
+    expect(await chineseLeft(), url).toEqual([]);
+  }
+
+  // The search filters, the settings panel, and a card with its details open.
+  await page.goto('/#/search');
+  await page.getByRole('button', { name: 'Filters' }).click();
+  await expect(page.getByRole('combobox', { name: 'Series' })).toBeVisible();
+  expect(await chineseLeft(), 'search filters').toEqual([]);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('link', { name: 'Back office' })).toBeVisible();
+  // The one place Chinese belongs in English: the name of the other language.
+  expect(await chineseLeft(), 'settings').toEqual(['中文']);
+  // English labels are longer: every button still sits inside the panel.
+  const sticksOut = await page.locator('#settings-panel').evaluate((panel) => {
+    const edge = panel.getBoundingClientRect().right - parseFloat(getComputedStyle(panel).paddingRight);
+    return [...panel.querySelectorAll('.btn')].filter((button) => button.getBoundingClientRect().right > edge).map((button) => button.textContent.trim());
+  });
+  expect(sticksOut).toEqual([]);
+  await page.keyboard.press('Escape');
+
+  await page.goto('/#/set/fx1?card=fx1-4');
+  await viewer(page).getByRole('button', { name: 'Details', exact: true }).click();
+  const sheet = viewer(page).getByRole('complementary', { name: 'Card details' });
+  await expect(sheet.getByRole('heading', { level: 2 })).toHaveText('Squirtle');
+  await expect(sheet.getByText(/^Sword & Shield · /)).toBeVisible();
+  await expect(sheet.getByText('Printed name')).toHaveCount(0);
+  expect(await chineseLeft(), 'card details').toEqual([]);
 });
 
 test('following the system appearance turns dark when the device does', async ({ page }) => {
@@ -307,8 +409,8 @@ test('following the system appearance turns dark when the device does', async ({
 test('the Pokédex leads to every card of one Pokémon, oldest first', async ({ page }) => {
   await page.goto('/#/pokemon');
   await page.getByRole('searchbox', { name: '筛选宝可梦' }).fill('pika');
-  await page.getByRole('link', { name: /Pikachu/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Pikachu' })).toBeVisible();
+  await page.getByRole('link', { name: /皮卡丘/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '皮卡丘' })).toBeVisible();
   await expect(page.locator('.grid li a')).toHaveCount(6);
   await expect(page.locator('.grid li .caption').first()).toContainText('1999');
 });
@@ -366,23 +468,23 @@ test('a binder: create, fill past one page, turn the page, rearrange, remove', a
   // Rearrange: drag the first card onto the second pocket; they swap.
   await page.getByRole('button', { name: '整理' }).click();
   const title = (position) => page.locator(`.spread > .sheet [data-position="${position}"] .card`).getAttribute('title');
-  expect([await title(0), await title(1)]).toEqual(['Pikachu', 'Charizard']);
+  expect([await title(0), await title(1)]).toEqual(['皮卡丘', '喷火龙']);
   const from = await page.locator('.spread > .sheet [data-position="0"]').boundingBox();
   const to = await page.locator('.spread > .sheet [data-position="1"]').boundingBox();
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 10 });
   await page.mouse.up();
-  await expect.poll(() => title(0)).toBe('Charizard');
-  expect(await title(1)).toBe('Pikachu');
+  await expect.poll(() => title(0)).toBe('喷火龙');
+  expect(await title(1)).toBe('皮卡丘');
 
   // Remove one card, then check everything was saved on the server.
-  await page.getByRole('button', { name: '从收藏册移除 Charizard' }).first().click();
+  await page.getByRole('button', { name: '从收藏册移除 喷火龙' }).first().click();
   await expect(page.getByText(/^19 张/)).toBeVisible();
   await page.reload();
   await expect(page.getByText(/^19 张/)).toBeVisible();
   await expect(page.locator('.spread > .sheet [data-position="0"] .card')).toHaveCount(0);
-  expect(await title(1)).toBe('Pikachu');
+  expect(await title(1)).toBe('皮卡丘');
 });
 
 test('a card held at the page edge turns the page and can be dropped on another page', async ({ page }) => {
@@ -392,7 +494,7 @@ test('a card held at the page edge turns the page and can be dropped on another 
   await expect(page.getByText(/第 1–2 \//)).toBeVisible();
 
   const card = page.locator('.spread > .sheet [data-position="1"] .card');
-  await expect(card).toHaveAttribute('title', 'Pikachu');
+  await expect(card).toHaveAttribute('title', '皮卡丘');
   const from = await card.boundingBox();
   const spread = await page.locator('.spread').boundingBox();
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
@@ -407,7 +509,7 @@ test('a card held at the page edge turns the page and can be dropped on another 
   const to = await target.boundingBox();
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 10 });
   await page.mouse.up();
-  await expect(target.locator('.card')).toHaveAttribute('title', 'Pikachu');
+  await expect(target.locator('.card')).toHaveAttribute('title', '皮卡丘');
 });
 
 test('a card can be sent to a binder from its details', async ({ page }) => {
@@ -516,7 +618,7 @@ test.describe('card viewer on a phone', () => {
     // The details are out of the way until asked for, then cover the lower part of the screen.
     await expect(details(page)).toHaveCount(0);
     await viewer(page).getByRole('button', { name: '详情', exact: true }).tap();
-    await expect(details(page).getByRole('heading', { level: 2 })).toHaveText('Mewtwo V');
+    await expect(details(page).getByRole('heading', { level: 2 })).toHaveText('超梦 V');
     const screen = page.viewportSize();
     await expect.poll(async () => {
       const sheet = await details(page).boundingBox();
