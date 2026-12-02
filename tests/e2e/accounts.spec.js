@@ -113,7 +113,7 @@ test('the back office shows what is on disk, estimates, downloads and checks, al
   await expect(download).toBeDisabled();
 
   await row('Fixture Alpha').getByRole('checkbox').check();
-  await page.getByRole('checkbox', { name: '选中 Base 的全部系列' }).check();
+  await page.getByRole('checkbox', { name: '选中 最初系列 的全部系列' }).check();
   await expect(page.locator('.summary')).toHaveText(/已选\s*2\s*个系列 · 24 张卡/);
 
   await page.getByRole('button', { name: '估算下载量' }).click();

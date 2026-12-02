@@ -2,6 +2,7 @@
 <script>
   import { href } from '../lib/router.svelte.js';
   import { isAdmin } from '../lib/session.js';
+  import { L } from '../lib/settings.svelte.js';
   import AdminLibrary from './AdminLibrary.svelte';
   import AdminUsers from './AdminUsers.svelte';
 
@@ -9,26 +10,26 @@
   let { tab = 'library' } = $props();
 
   const TABS = [
-    { key: 'library', label: '卡库', path: ['admin'] },
-    { key: 'users', label: '用户', path: ['admin', 'users'] },
+    { key: 'library', label: ['Library', '卡库'], path: ['admin'] },
+    { key: 'users', label: ['Users', '用户'], path: ['admin', 'users'] },
   ];
 </script>
 
 {#if !isAdmin()}
   <div class="page empty">
-    <h2>这里只对管理员开放</h2>
-    <p><a class="btn" href="#/">回到展厅</a></p>
+    <h2>{L('Administrators only', '这里只对管理员开放')}</h2>
+    <p><a class="btn" href="#/">{L('Back to the gallery', '回到展厅')}</a></p>
   </div>
 {:else}
   <div class="page">
     <header class="page-head">
-      <p class="label">管理后台</p>
+      <p class="label">{L('Back office', '管理后台')}</p>
       <div class="row">
-        <h1>{TABS.find((candidate) => candidate.key === tab)?.label ?? '卡库'}</h1>
-        <nav class="tabs" aria-label="管理后台">
+        <h1>{L(...(TABS.find((candidate) => candidate.key === tab) ?? TABS[0]).label)}</h1>
+        <nav class="tabs" aria-label={L('Back office', '管理后台')}>
           {#each TABS as option (option.key)}
             <a class="btn" href={href(option.path)} aria-current={option.key === tab ? 'page' : undefined} aria-pressed={option.key === tab}>
-              {option.label}
+              {L(...option.label)}
             </a>
           {/each}
         </nav>

@@ -3,7 +3,7 @@
   import CardGrid from '../components/CardGrid.svelte';
   import { api } from '../lib/api.js';
   import { href } from '../lib/router.svelte.js';
-  import { nameOf } from '../lib/settings.svelte.js';
+  import { L, nameOf, some } from '../lib/settings.svelte.js';
 
   let { dex } = $props();
 
@@ -20,15 +20,15 @@
 
 <div class="page">
   <header class="page-head">
-    <p class="label"><a href={href(['pokemon'])}>图鉴</a> / #{String(dex).padStart(4, '0')}</p>
+    <p class="label"><a href={href(['pokemon'])}>{L('Pokédex', '图鉴')}</a> / #{String(dex).padStart(4, '0')}</p>
     <div class="row">
-      <h1>{nameOf(species) ?? (all ? '未入馆的宝可梦' : ' ')}</h1>
+      <h1>{nameOf(species) ?? (all ? L('A Pokémon not in the museum', '未入馆的宝可梦') : ' ')}</h1>
       <span class="steps">
         {#if previous}<a class="btn" href={href(['pokemon', String(previous.dex)])}>← {nameOf(previous)}</a>{/if}
         {#if next}<a class="btn" href={href(['pokemon', String(next.dex)])}>{nameOf(next)} →</a>{/if}
       </span>
     </div>
-    {#if total !== null}<p class="label">{total} 张 · 按发行时间排列</p>{/if}
+    {#if total !== null}<p class="label">{L(`${some(total, 'card')} · in order of release`, `${total} 张 · 按发行时间排列`)}</p>{/if}
   </header>
   <CardGrid {query} caption="year" bind:total />
 </div>

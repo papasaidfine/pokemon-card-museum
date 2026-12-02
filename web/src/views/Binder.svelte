@@ -8,7 +8,7 @@
   import { api, media } from '../lib/api.js';
   import { coverColor, SLOTS_PER_PAGE } from '../lib/binders.js';
   import { href, openCard, route } from '../lib/router.svelte.js';
-  import { nameOf } from '../lib/settings.svelte.js';
+  import { L, nameOf, some } from '../lib/settings.svelte.js';
 
   let { id } = $props();
 
@@ -106,12 +106,16 @@
   }
 
   async function rename() {
-    const name = prompt('收藏册名称', binder.name);
+    const name = prompt(L('Binder name', '收藏册名称'), binder.name);
     if (name?.trim()) await act(() => api.put(`/binders/${id}`, { name }));
   }
 
   async function destroy() {
-    if (!confirm(`删除收藏册《${binder.name}》？\n其中的卡位安排会丢失；卡牌本身、最爱和拥有记录不受影响。`)) return;
+    const question = L(
+      `Delete the binder “${binder.name}”?\nIts arrangement of pockets is lost; the cards themselves, favorites and owned counts are not affected.`,
+      `删除收藏册《${binder.name}》？\n其中的卡位安排会丢失；卡牌本身、最爱和拥有记录不受影响。`,
+    );
+    if (!confirm(question)) return;
     try {
       await api.delete(`/binders/${id}`);
       location.hash = href(['binders']);
@@ -194,15 +198,15 @@
                 <img src={media(slot.card.thumb)} alt={nameOf(slot.card)} loading="lazy" decoding="async" draggable="false" />
               </button>
               {#if editing}
-                <button class="remove" onclick={() => remove(position)} aria-label="从收藏册移除 {nameOf(slot.card)}">×</button>
+                <button class="remove" onclick={() => remove(position)} aria-label={L(`Remove ${nameOf(slot.card)} from the binder`, `从收藏册移除 ${nameOf(slot.card)}`)}>×</button>
               {/if}
             {:else if slot}
-              <span class="ghost" title="这张卡（{slot.cardId}）尚未下载">
+              <span class="ghost" title={L(`This card (${slot.cardId}) has not been downloaded`, `这张卡（${slot.cardId}）尚未下载`)}>
                 {slot.cardId}
-                {#if editing}<button class="remove" onclick={() => remove(position)} aria-label="移除">×</button>{/if}
+                {#if editing}<button class="remove" onclick={() => remove(position)} aria-label={L('Remove', '移除')}>×</button>{/if}
               </span>
             {:else if editing}
-              <button class="add" onclick={() => openPicker(position)} aria-label="在此卡位放入卡牌">+</button>
+              <button class="add" onclick={() => openPicker(position)} aria-label={L('Put a card in this pocket', '在此卡位放入卡牌')}>+</button>
             {/if}
           </li>
         {/each}
@@ -215,32 +219,35 @@
 <div class="page" style:--cover={coverColor(binder?.color)}>
   {#if missing}
     <div class="empty">
-      <h2>找不到这本收藏册</h2>
-      <p><a class="btn" href={href(['binders'])}>回到收藏</a></p>
+      <h2>{L('This binder cannot be found', '找不到这本收藏册')}</h2>
+      <p><a class="btn" href={href(['binders'])}>{L('Back to the collection', '回到收藏')}</a></p>
     </div>
   {:else if binder}
     <header class="page-head">
-      <p class="label"><a href={href(['binders'])}>收藏</a> / 收藏册</p>
+      <p class="label"><a href={href(['binders'])}>{L('Collection', '收藏')}</a> / {L('Binder', '收藏册')}</p>
       <div class="row">
         <h1>{binder.name}</h1>
         <span class="actions">
           {#if editing}
-            <button class="btn" onclick={rename}>重命名</button>
-            <button class="btn danger" onclick={destroy}>删除</button>
+            <button class="btn" onclick={rename}>{L('Rename', '重命名')}</button>
+            <button class="btn danger" onclick={destroy}>{L('Delete', '删除')}</button>
           {/if}
-          <button class="btn" onclick={() => openPicker()}>添加卡牌</button>
-          <button class="btn" aria-pressed={editing} onclick={() => (editing = !editing)}>{editing ? '完成' : '整理'}</button>
+          <button class="btn" onclick={() => openPicker()}>{L('Add cards', '添加卡牌')}</button>
+          <button class="btn" aria-pressed={editing} onclick={() => (editing = !editing)}>{editing ? L('Done', '完成') : L('Arrange', '整理')}</button>
         </span>
       </div>
       <p class="label">
-        {binder.slots.length} 张 · 第 {first + 1}{wide ? `–${first + 2}` : ''} / {pageCount} 页
-        {#if editing} · 拖动卡牌可调换卡位，按住卡牌停在页边可翻页{/if}
+        {L(
+          `${some(binder.slots.length, 'card')} · page ${first + 1}${wide ? `–${first + 2}` : ''} of ${pageCount}`,
+          `${binder.slots.length} 张 · 第 ${first + 1}${wide ? `–${first + 2}` : ''} / ${pageCount} 页`,
+        )}
+        {#if editing} · {L('drag a card to swap pockets; hold it at the edge of the page to turn', '拖动卡牌可调换卡位，按住卡牌停在页边可翻页')}{/if}
       </p>
       {#if error}<p class="error" role="alert">{error}</p>{/if}
     </header>
 
     <div class="book" class:wide class:editing>
-      <button class="turn" onclick={() => turn(-1)} disabled={!canGoBack} aria-label="上一页（←）">
+      <button class="turn" onclick={() => turn(-1)} disabled={!canGoBack} aria-label={L('Previous page (←)', '上一页（←）')}>
         <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 4l-8 8 8 8" /></svg>
       </button>
 
@@ -267,13 +274,13 @@
         {/if}
       </div>
 
-      <button class="turn" onclick={() => turn(1)} disabled={!canGoForward} aria-label="下一页（→）">
+      <button class="turn" onclick={() => turn(1)} disabled={!canGoForward} aria-label={L('Next page (→)', '下一页（→）')}>
         <svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 4l8 8-8 8" /></svg>
       </button>
     </div>
 
     {#if !binder.slots.length && !editing}
-      <p class="hint">这本收藏册还是空的。点“添加卡牌”开始放入，或在任意卡牌的展品说明里选择“放入收藏册”。</p>
+      <p class="hint">{L('This binder is still empty. Tap “Add cards” to start, or choose “Add to a binder” in any card’s details.', '这本收藏册还是空的。点“添加卡牌”开始放入，或在任意卡牌的展品说明里选择“放入收藏册”。')}</p>
     {/if}
   {/if}
 </div>
@@ -283,20 +290,27 @@
 {/if}
 
 {#if picker}
-  <div class="picker" role="dialog" aria-modal="true" aria-label="选择卡牌">
+  <div class="picker" role="dialog" aria-modal="true" aria-label={L('Choose cards', '选择卡牌')}>
     <header>
       <input
         class="field"
         type="search"
-        placeholder="搜索卡名、编号、系列或画师…"
+        placeholder={L('Search by name, number, set or artist…', '搜索卡名、编号、系列或画师…')}
         bind:value={search}
-        aria-label="搜索卡牌"
+        aria-label={L('Search cards', '搜索卡牌')}
         autocomplete="off"
       />
       <span class="label" role="status">
-        {picker.position === null ? (added ? `已放入 ${added} 张` : '点选卡牌放入收藏册') : `放入第 ${Math.floor(picker.position / SLOTS_PER_PAGE) + 1} 页的卡位`}
+        {#if picker.position !== null}
+          {@const page = Math.floor(picker.position / SLOTS_PER_PAGE) + 1}
+          {L(`For the pocket on page ${page}`, `放入第 ${page} 页的卡位`)}
+        {:else if added}
+          {L(`${added} added`, `已放入 ${added} 张`)}
+        {:else}
+          {L('Tap cards to add them to the binder', '点选卡牌放入收藏册')}
+        {/if}
       </span>
-      <button class="btn primary" onclick={() => (picker = null)}>完成</button>
+      <button class="btn primary" onclick={() => (picker = null)}>{L('Done', '完成')}</button>
     </header>
     <div class="results">
       <CardGrid query={pickerQuery} caption="name" onpick={pick} />

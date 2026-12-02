@@ -46,6 +46,12 @@ test('the overview lists every downloaded set in release order', async () => {
   assert.equal(overview.cards, 36);
   assert.deepEqual(overview.sets.map((set) => set.id), ['fx0', 'fx1', 'fx2']);
   assert.equal(overview.sets[1].cardCount, 20);
+  // Names for the Chinese interface ride along; the made-up sets have none of their own.
+  assert.deepEqual(overview.sets.map((set) => set.seriesZh), ['最初系列', '剑&盾', '朱&紫']);
+  assert.equal(overview.sets[1].nameZh, null);
+  const card = await get('/api/cards/fx1-4');
+  assert.equal(card.seriesZh, '剑&盾');
+  assert.equal(card.setNameZh, null);
 });
 
 test('cards can be browsed by set, in collector order, page by page', async () => {

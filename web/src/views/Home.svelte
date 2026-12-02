@@ -3,7 +3,7 @@
   import HoloCard from '../components/HoloCard.svelte';
   import { api, loadOverview, media } from '../lib/api.js';
   import { href, openCard, route } from '../lib/router.svelte.js';
-  import { nameOf } from '../lib/settings.svelte.js';
+  import { L, nameOf, seriesOf, setNameOf, settings, some } from '../lib/settings.svelte.js';
 
   let overview = $state(null);
   let featured = $state(null);
@@ -30,7 +30,7 @@
     if (!overview) return [];
     const bySeries = new Map();
     for (const set of overview.sets) {
-      const wing = bySeries.get(set.series) ?? { series: set.series, sets: [], cards: 0, from: set.year, to: set.year };
+      const wing = bySeries.get(set.series) ?? { series: set.series, seriesZh: set.seriesZh, sets: [], cards: 0, from: set.year, to: set.year };
       wing.sets.push(set);
       wing.cards += set.cardCount;
       wing.from = Math.min(wing.from ?? set.year, set.year ?? wing.from);
@@ -54,29 +54,29 @@
 <div class="page">
   {#if failed}
     <div class="empty">
-      <h2>无法连接到收藏馆</h2>
-      <p>请确认应用容器仍在运行，然后刷新页面。</p>
+      <h2>{L('Cannot reach the museum', '无法连接到收藏馆')}</h2>
+      <p>{L('Check that the app is still running, then refresh the page.', '请确认应用容器仍在运行，然后刷新页面。')}</p>
     </div>
   {:else if overview && !overview.ready}
     <div class="empty">
-      <h2>展厅还是空的</h2>
-      <p>卡牌资产尚未下载。请按 README 的说明运行资产下载工具，完成后刷新页面。</p>
+      <h2>{L('The museum is still empty', '展厅还是空的')}</h2>
+      <p>{L('No cards have been downloaded yet. An administrator can download them under Settings → Back office.', '还没有下载卡牌。管理员可以在「设置 → 管理后台」里下载。')}</p>
     </div>
   {:else if overview}
     <section class="hero">
       <div class="intro">
-        <p class="label">Private collection · {years?.[0]} — {years?.[1]}</p>
-        <h1>The <em>Card</em> Museum</h1>
-        <p class="lead">一桌子的宝可梦卡牌，按年代摆开。挑一张，拿起来看。</p>
+        <p class="label">{L('Private collection', '私人收藏')} · {years?.[0]} — {years?.[1]}</p>
+        {#if settings.language === 'zh'}<h1><em>卡牌</em>博物馆</h1>{:else}<h1>The <em>Card</em> Museum</h1>{/if}
+        <p class="lead">{L('A tableful of Pokémon cards, laid out by year. Pick one up and take a look.', '一桌子的宝可梦卡牌，按年代摆开。挑一张，拿起来看。')}</p>
         <dl class="stats">
-          <div><dt class="label">展品</dt><dd>{count(overview.cards)}</dd></div>
-          <div><dt class="label">系列</dt><dd>{overview.sets.length}</dd></div>
-          <div><dt class="label">展区</dt><dd>{wings.length}</dd></div>
+          <div><dt class="label">{L('Cards', '展品')}</dt><dd>{count(overview.cards)}</dd></div>
+          <div><dt class="label">{L('Sets', '系列')}</dt><dd>{overview.sets.length}</dd></div>
+          <div><dt class="label">{L('Series', '展区')}</dt><dd>{wings.length}</dd></div>
         </dl>
-        <nav class="index" aria-label="展区">
+        <nav class="index" aria-label={L('Series', '展区')}>
           {#each wings as wing (wing.series)}
             <a href="#{anchor(wing.series)}" onclick={(event) => jump(event, wing.series)}>
-              <span>{wing.series}</span>
+              <span>{seriesOf(wing)}</span>
               <span class="label">{wing.from}</span>
             </a>
           {/each}
@@ -90,14 +90,14 @@
             class:away={route.query.card === featured.id}
             data-card={featured.id}
             onclick={(event) => openCard(featured.id, event.currentTarget)}
-            aria-label="查看 {nameOf(featured)}"
+            aria-label={L(`View ${nameOf(featured)}`, `查看 ${nameOf(featured)}`)}
           >
             <HoloCard card={featured} variant={featured.variants[0]} mode="ambient" />
           </button>
           <figcaption>
-            <span class="label">今日展品</span>
+            <span class="label">{L('Today’s showpiece', '今日展品')}</span>
             <span class="title">{nameOf(featured)}</span>
-            <span class="label">{featured.setName} · {featured.year}</span>
+            <span class="label">{setNameOf(featured)} · {featured.year}</span>
           </figcaption>
         </figure>
       {/if}
@@ -106,9 +106,10 @@
     {#each wings as wing (wing.series)}
       <section class="wing" id={anchor(wing.series)}>
         <header>
-          <h2>{wing.series}</h2>
+          <h2>{seriesOf(wing)}</h2>
           <p class="label">
-            {wing.from === wing.to ? wing.from : `${wing.from} — ${wing.to}`} · {wing.sets.length} 个系列 · {count(wing.cards)} 张
+            {wing.from === wing.to ? wing.from : `${wing.from} — ${wing.to}`} ·
+            {L(`${some(wing.sets.length, 'set')} · ${some(wing.cards, 'card')}`, `${wing.sets.length} 个系列 · ${count(wing.cards)} 张`)}
           </p>
         </header>
         <ul>
@@ -119,11 +120,11 @@
                   {#if set.logo}
                     <img src={media(set.logo)} alt="" loading="lazy" decoding="async" />
                   {:else}
-                    <span class="fallback">{set.name}</span>
+                    <span class="fallback">{nameOf(set)}</span>
                   {/if}
                 </span>
-                <span class="name">{set.name}</span>
-                <span class="label">{month(set.releaseDate)} · {set.cardCount} 张</span>
+                <span class="name">{nameOf(set)}</span>
+                <span class="label">{month(set.releaseDate)} · {L(some(set.cardCount, 'card'), `${set.cardCount} 张`)}</span>
               </a>
             </li>
           {/each}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ftsQuery } from '../../server/catalog.js';
-import { chineseCardName, splitQuery } from '../../server/names.js';
+import { chineseCardName, chineseSetNames, splitQuery } from '../../server/names.js';
 import { fileNumber, namesMatch, normalizeNumber } from '../../tools/lib/catalog.js';
 import { svEffect, swshEffect } from '../../tools/lib/effects.js';
 
@@ -99,4 +99,10 @@ test('a card name is shown with its Pokémon in Chinese and everything else as p
   assert.equal(chineseCardName("Farfetch'd", [83]), '大葱鸭');
   assert.equal(chineseCardName('Alolan Raichu', [26]), '阿罗拉 雷丘');
   assert.equal(chineseCardName('Professor Oak', []), null);
+});
+
+test('sets and series have Chinese names; a set the table does not know keeps its printed name', () => {
+  assert.deepEqual(chineseSetNames('base2', 'Base'), { nameZh: '森林', seriesZh: '最初系列' });
+  assert.deepEqual(chineseSetNames('swsh9tg', 'Sword & Shield'), { nameZh: '璀璨之星 训练家画廊', seriesZh: '剑&盾' });
+  assert.deepEqual(chineseSetNames('a-set-from-next-year', 'A Future Series'), { nameZh: null, seriesZh: null });
 });

@@ -1,7 +1,11 @@
-// Pokémon names by Pokédex number, in English and Simplified Chinese. The table ships
-// with the app (see tools/update-pokemon-names.js); nothing is looked up online.
+// Names in Simplified Chinese, from tables that ship with the app; nothing is looked up online.
+// - Pokémon, by Pokédex number: the official names (see tools/update-pokemon-names.js).
+// - Sets and series: these sets were printed in English and most never had a Chinese release,
+//   so set-names.json holds our own translations, using the official Chinese words for the
+//   Pokémon, places and teams in them. A set that is not in the table keeps its printed name.
 
 import table from './pokemon-names.json' with { type: 'json' };
+import setNames from './set-names.json' with { type: 'json' };
 
 const SPECIES = new Map(Object.entries(table).map(([dex, [name, nameZh]]) => [Number(dex), { name, nameZh }]));
 
@@ -15,6 +19,12 @@ const REGIONS = { Alolan: '阿罗拉', Galarian: '伽勒尔', Hisuian: '洗翠',
 
 /** @returns {{name: string, nameZh: string} | undefined} */
 export const species = (dex) => SPECIES.get(dex);
+
+/** The Chinese names of a set and of its series; null where the table has none. */
+export const chineseSetNames = (setId, series) => ({
+  nameZh: setNames.sets[setId] ?? null,
+  seriesZh: setNames.series[series] ?? null,
+});
 
 /**
  * Splits a search text into the species its Chinese words name and whatever is left.

@@ -2,7 +2,7 @@
 <script>
   import { api, media } from '../lib/api.js';
   import { href } from '../lib/router.svelte.js';
-  import { nameOf } from '../lib/settings.svelte.js';
+  import { L, nameOf, some } from '../lib/settings.svelte.js';
 
   let all = $state.raw(null);
   let filter = $state('');
@@ -45,18 +45,18 @@
 
 <div class="page">
   <header class="page-head">
-    <p class="label">按角色浏览</p>
+    <p class="label">{L('Browse by character', '按角色浏览')}</p>
     <div class="row">
-      <h1>图鉴</h1>
-      <input class="field" type="search" placeholder="皮卡丘 / Pikachu / 25" bind:value={filter} aria-label="筛选宝可梦" />
+      <h1>{L('Pokédex', '图鉴')}</h1>
+      <input class="field" type="search" placeholder="皮卡丘 / Pikachu / 25" bind:value={filter} aria-label={L('Filter Pokémon', '筛选宝可梦')} />
     </div>
-    {#if all}<p class="label">{matches.length} 只宝可梦</p>{/if}
+    {#if all}<p class="label">{L(`${matches.length} Pokémon`, `${matches.length} 只宝可梦`)}</p>{/if}
   </header>
 
   {#if all && !matches.length}
     <div class="empty">
-      <h2>没有找到</h2>
-      <p>已入馆的卡牌里没有名字包含“{filter}”的宝可梦。</p>
+      <h2>{L('Nothing found', '没有找到')}</h2>
+      <p>{L(`No Pokémon in the museum has a name containing “${filter}”.`, `已入馆的卡牌里没有名字包含“${filter}”的宝可梦。`)}</p>
     </div>
   {/if}
 
@@ -67,7 +67,7 @@
           <img src={media(species.thumb)} alt="" loading="lazy" decoding="async" />
           <span class="label">#{String(species.dex).padStart(4, '0')}</span>
           <span class="name">{nameOf(species)}</span>
-          <span class="label count">{species.cardCount} 张</span>
+          <span class="label count">{L(some(species.cardCount, 'card'), `${species.cardCount} 张`)}</span>
         </a>
       </li>
     {/each}

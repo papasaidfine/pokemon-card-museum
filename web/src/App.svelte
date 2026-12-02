@@ -2,6 +2,7 @@
   import CardViewer from './components/CardViewer.svelte';
   import Settings from './components/Settings.svelte';
   import { href, route } from './lib/router.svelte.js';
+  import { L } from './lib/settings.svelte.js';
   import Account from './views/Account.svelte';
   import Admin from './views/Admin.svelte';
   import Binder from './views/Binder.svelte';
@@ -13,10 +14,10 @@
   import Species from './views/Species.svelte';
 
   const NAV = [
-    { key: '', label: '展厅', icon: 'M4 20V9l8-5 8 5v11M9 20v-6h6v6' },
-    { key: 'pokemon', label: '图鉴', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h6m6 0h6M12 9a3 3 0 100 6 3 3 0 000-6z' },
-    { key: 'search', label: '搜索', icon: 'M11 4a7 7 0 105 12l4 4M11 4a7 7 0 017 7' },
-    { key: 'binders', label: '收藏', icon: 'M6 3h11a2 2 0 012 2v16H6a2 2 0 01-2-2V5a2 2 0 012-2zM8 3v18M11 8h5M11 12h5' },
+    { key: '', label: ['Gallery', '展厅'], icon: 'M4 20V9l8-5 8 5v11M9 20v-6h6v6' },
+    { key: 'pokemon', label: ['Pokédex', '图鉴'], icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h6m6 0h6M12 9a3 3 0 100 6 3 3 0 000-6z' },
+    { key: 'search', label: ['Search', '搜索'], icon: 'M11 4a7 7 0 105 12l4 4M11 4a7 7 0 017 7' },
+    { key: 'binders', label: ['Collection', '收藏'], icon: 'M6 3h11a2 2 0 012 2v16H6a2 2 0 01-2-2V5a2 2 0 012-2zM8 3v18M11 8h5M11 12h5' },
   ];
 
   // The owner may put the game's logo in the asset directory (brand/logo.png). Until the
@@ -38,7 +39,7 @@
 </script>
 
 <header class="bar">
-  <a class="brand" href="#/" aria-label="Card Museum 首页">
+  <a class="brand" href="#/" aria-label={L('Card Museum home', '卡牌博物馆首页')}>
     <img
       class="logo"
       class:loaded={logoLoaded}
@@ -47,13 +48,13 @@
       onload={() => (logoLoaded = true)}
       onerror={() => (logoLoaded = false)}
     />
-    <span class="name" class:beside-logo={logoLoaded}>Card Museum</span>
+    <span class="name" class:beside-logo={logoLoaded}>{L('Card Museum', '卡牌博物馆')}</span>
   </a>
-  <nav aria-label="主导航">
+  <nav aria-label={L('Main', '主导航')}>
     {#each NAV as item (item.key)}
       <a href={href(item.key ? [item.key] : [])} aria-current={current === item.key ? 'page' : undefined}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d={item.icon} /></svg>
-        <span>{item.label}</span>
+        <span>{L(...item.label)}</span>
       </a>
     {/each}
   </nav>
@@ -81,8 +82,8 @@
     <Admin tab={route.segments[1] === 'users' ? 'users' : 'library'} />
   {:else}
     <div class="page empty">
-      <h2>这个展厅不存在</h2>
-      <p><a class="btn" href="#/">回到入口</a></p>
+      <h2>{L('This room does not exist', '这个展厅不存在')}</h2>
+      <p><a class="btn" href="#/">{L('Back to the entrance', '回到入口')}</a></p>
     </div>
   {/if}
 </main>
@@ -125,6 +126,7 @@
   }
   .name {
     font: italic 800 26px/1 var(--font-display);
+    font-synthesis: weight; /* the Chinese name comes from a system font: bold, never a faked slant */
     letter-spacing: 0.01em;
     text-transform: uppercase;
     color: var(--accent);

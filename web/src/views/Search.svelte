@@ -4,6 +4,7 @@
   import CardGrid from '../components/CardGrid.svelte';
   import { api, loadOverview } from '../lib/api.js';
   import { route, setQuery } from '../lib/router.svelte.js';
+  import { L, nameOf, seriesOf, some } from '../lib/settings.svelte.js';
 
   const FILTERS = ['q', 'series', 'set', 'rarity', 'year', 'supertype', 'artist', 'texture', 'sort'];
 
@@ -16,7 +17,8 @@
   api.facets().then((result) => (facets = result));
   loadOverview().then((overview) => (sets = overview.sets));
 
-  const series = $derived([...new Set(sets.map((set) => set.series))]);
+  // One entry per series, in the order the sets were released.
+  const series = $derived([...new Map(sets.map((set) => [set.series, set])).values()]);
   const setsInSeries = $derived(route.query.series ? sets.filter((set) => set.series === route.query.series) : sets);
   const query = $derived(Object.fromEntries(FILTERS.filter((key) => route.query[key]).map((key) => [key, route.query[key]])));
   const active = $derived(Object.keys(query).filter((key) => key !== 'sort').length);
@@ -67,66 +69,66 @@
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M11 4a7 7 0 105 12l4 4M11 4a7 7 0 017 7" /></svg>
         <input
           type="search"
-          placeholder="卡名、宝可梦（中文或英文）、编号、画师…"
+          placeholder={L('Card name, Pokémon (English or Chinese), number, artist…', '卡名、宝可梦（中文或英文）、编号、画师…')}
           bind:value={text}
           oninput={() => debounce({ q: text.trim() })}
-          aria-label="搜索卡牌"
+          aria-label={L('Search cards', '搜索卡牌')}
           autocomplete="off"
           spellcheck="false"
         />
       </label>
       <button class="btn" onclick={() => (filtersOpen = !filtersOpen)} aria-expanded={filtersOpen} aria-controls="search-filters">
-        筛选{#if narrowed}<span class="badge">{narrowed}</span>{/if}
+        {L('Filters', '筛选')}{#if narrowed}<span class="badge">{narrowed}</span>{/if}
       </button>
-      <select class="field" value={route.query.sort ?? ''} onchange={choose('sort')} aria-label="排序">
-        <option value="">最早发行在前</option>
-        <option value="newest">最新发行在前</option>
-        <option value="name">按名称</option>
+      <select class="field" value={route.query.sort ?? ''} onchange={choose('sort')} aria-label={L('Order', '排序')}>
+        <option value="">{L('Oldest first', '最早发行在前')}</option>
+        <option value="newest">{L('Newest first', '最新发行在前')}</option>
+        <option value="name">{L('By name', '按名称')}</option>
       </select>
     </div>
 
     {#if filtersOpen}
       <div class="filters" id="search-filters">
-        <select class="field" value={route.query.series ?? ''} onchange={choose('series')} aria-label="展区">
-          <option value="">全部展区</option>
-          {#each series as name (name)}<option value={name}>{name}</option>{/each}
+        <select class="field" value={route.query.series ?? ''} onchange={choose('series')} aria-label={L('Series', '展区')}>
+          <option value="">{L('All series', '全部展区')}</option>
+          {#each series as entry (entry.series)}<option value={entry.series}>{seriesOf(entry)}</option>{/each}
         </select>
-        <select class="field" value={route.query.set ?? ''} onchange={choose('set')} aria-label="系列">
-          <option value="">全部系列</option>
-          {#each setsInSeries as set (set.id)}<option value={set.id}>{set.name}</option>{/each}
+        <select class="field" value={route.query.set ?? ''} onchange={choose('set')} aria-label={L('Set', '系列')}>
+          <option value="">{L('All sets', '全部系列')}</option>
+          {#each setsInSeries as set (set.id)}<option value={set.id}>{nameOf(set)}</option>{/each}
         </select>
-        <select class="field" value={route.query.year ?? ''} onchange={choose('year')} aria-label="发行年份">
-          <option value="">全部年份</option>
-          {#each facets.years as year (year.value)}<option value={year.value}>{year.value}（{year.count}）</option>{/each}
+        <select class="field" value={route.query.year ?? ''} onchange={choose('year')} aria-label={L('Year of release', '发行年份')}>
+          <option value="">{L('All years', '全部年份')}</option>
+          {#each facets.years as year (year.value)}<option value={year.value}>{year.value} ({year.count})</option>{/each}
         </select>
-        <select class="field" value={route.query.rarity ?? ''} onchange={choose('rarity')} aria-label="稀有度">
-          <option value="">全部稀有度</option>
-          {#each facets.rarities as rarity (rarity.value)}<option value={rarity.value}>{rarity.value}（{rarity.count}）</option>{/each}
+        <select class="field" value={route.query.rarity ?? ''} onchange={choose('rarity')} aria-label={L('Rarity', '稀有度')}>
+          <option value="">{L('All rarities', '全部稀有度')}</option>
+          {#each facets.rarities as rarity (rarity.value)}<option value={rarity.value}>{rarity.value} ({rarity.count})</option>{/each}
         </select>
-        <select class="field" value={route.query.supertype ?? ''} onchange={choose('supertype')} aria-label="卡牌类别">
-          <option value="">全部类别</option>
+        <select class="field" value={route.query.supertype ?? ''} onchange={choose('supertype')} aria-label={L('Kind of card', '卡牌类别')}>
+          <option value="">{L('All kinds', '全部类别')}</option>
           {#each facets.supertypes as supertype (supertype.value)}<option value={supertype.value}>{supertype.value}</option>{/each}
         </select>
-        <select class="field" value={route.query.texture ?? ''} onchange={choose('texture')} aria-label="闪卡效果">
-          <option value="">全部工艺</option>
-          <option value="real">✦ 有真实闪卡纹理</option>
-          <option value="foil">所有闪卡（含模拟效果）</option>
+        <select class="field" value={route.query.texture ?? ''} onchange={choose('texture')} aria-label={L('Foil', '闪卡效果')}>
+          <option value="">{L('Any finish', '全部工艺')}</option>
+          <option value="real">{L('✦ With a real foil texture', '✦ 有真实闪卡纹理')}</option>
+          <option value="foil">{L('All foils (simulated ones too)', '所有闪卡（含模拟效果）')}</option>
         </select>
         <input
           class="field"
           type="search"
-          placeholder="画师"
+          placeholder={L('Artist', '画师')}
           bind:value={artist}
           oninput={() => debounce({ artist: artist.trim() })}
           list="artists"
-          aria-label="画师（需完整姓名）"
+          aria-label={L('Artist (full name)', '画师（需完整姓名）')}
         />
       </div>
     {/if}
 
     <p class="status">
-      <span class="label" aria-live="polite">{total === null ? '检索中…' : `${total.toLocaleString('en-US')} 张卡牌`}</span>
-      {#if active}<button class="clear" onclick={clear}>清除条件</button>{/if}
+      <span class="label" aria-live="polite">{total === null ? L('Searching…', '检索中…') : L(some(total, 'card'), `${total.toLocaleString('en-US')} 张卡牌`)}</span>
+      {#if active}<button class="clear" onclick={clear}>{L('Clear filters', '清除条件')}</button>{/if}
     </p>
   </header>
 
